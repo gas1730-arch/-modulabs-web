@@ -267,7 +267,7 @@
       </div>
       <div class="pane hidden" id="pane-flow">
         <div class="cols">
-          <div><h3>광고(어디서 · 끝까지 / 중간에 닫음)</h3><div class="tablewrap"><table id="adTable"></table></div></div>
+          <div><h3>광고(어디서 · 끝까지 / 중간에 닫음) · 2026-11-29부터</h3><div class="tablewrap"><table id="adTable"></table></div></div>
           <div><h3>처음 흐름 · 기타</h3><div class="tablewrap"><table id="flowTable"></table></div></div>
           <div><h3>많이 쓴 무기(판 수)</h3><div class="tablewrap"><table id="weaponTable"></table></div></div>
         </div>
@@ -466,7 +466,7 @@
       </div>
       <div class="pane hidden" id="cupane-ads">
         <div class="cols">
-          <div><h3>광고(어디서 · 끝까지 / 중간에 닫음)</h3><div class="tablewrap"><table id="cuAdTable"></table></div></div>
+          <div><h3>광고(어디서 · 끝까지 / 중간에 닫음) · 2026-11-29부터</h3><div class="tablewrap"><table id="cuAdTable"></table></div></div>
           <div><h3>그날 처음 접속했을 때 보유 재화(1인 평균)</h3><div class="tablewrap"><table id="cuWalletTable"></table></div></div>
         </div>
       </div>
@@ -889,8 +889,11 @@
         $('stageWhoNote').textContent = '불러오지 못했습니다: ' + errText(e);
       }
     }
+    // 광고 표는 이 날부터 센다(형 결정 2026-11-29: 애드몹 정지가 풀려 실제 광고를 다시 켜고, 실패하면 테스트 광고로 대신하는 장치를 넣은 날).
+    // 그 전 기록은 서버에 그대로 남아 있다(표에서만 뺀다). 언더 해치·오이밭 같이 쓴다
+    const AD_COUNT_FROM = '2026-11-29';
     function drawFlow(r) {
-      const ad = sumKeys(r.days, 'ad_');
+      const ad = sumKeys(r.days.filter((d) => d.day >= AD_COUNT_FROM), 'ad_');
       const places = {};
       for (const [k, v] of Object.entries(ad)) {
         const m = k.match(/^ad_(.+)_(ok|no)$/);
@@ -1661,7 +1664,7 @@
       }
     }
     function cuDrawAds(r) {
-      const ad = sumKeys(r.days, 'ad_');
+      const ad = sumKeys(r.days.filter((d) => d.day >= AD_COUNT_FROM), 'ad_'); // 광고 표는 AD_COUNT_FROM 부터
       const places = {};
       for (const [k, v] of Object.entries(ad)) {
         const m = k.match(/^ad_(.+)_(ok|no)$/);
