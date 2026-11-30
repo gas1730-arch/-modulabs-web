@@ -583,7 +583,7 @@
       <div class="meta-item">Platform<b>Android (Google Play) · iOS (App Store)</b></div>
       <div class="meta-item">Package name / Bundle ID<b>com.modoolabs.underhatch</b></div>
       <div class="meta-item">Developer<b>ModooLabs</b></div>
-      <div class="meta-item">Effective date<b>November 21, 2026</b></div>
+      <div class="meta-item">Effective date<b>December 1, 2026</b></div>
       <div class="meta-item">Contact<b>modoolabs1730@gmail.com</b></div>
     </div>
 
@@ -670,8 +670,17 @@
       <li>What is uploaded: all of the game progress data above (currency, progress, captain name, purchase delivery records (purchase ledger), etc.), and the server sign-in key (Firebase anonymous account refresh token) that lets your ranking records continue after a reinstall</li>
       <li>What is not uploaded: device-only values such as the usage record send queue and the server time offset</li>
       <li>If cloud-saved records exist after you reinstall the app or change devices, the app asks whether to load them, and you choose.</li>
-      <li>Records are not transferred between Android and iPhone. If you are not signed in or cloud save is unavailable, your records exist only on the device and may not be recoverable if you change devices or delete the app or its data.</li>
+      <li>Cloud save does not transfer records between Android and iPhone; you can transfer them with a transfer code as described in "Server backup and account transfer" below. If you cannot create a transfer code because you lost your device or deleted the app, we may help you recover your records through an inquiry after verifying your identity.</li>
       <li>The cloud storage is operated and managed by Google (Play Games) or Apple (iCloud) and is subject to that provider's privacy policy. The developer does not view the contents of this storage or load it with admin tools.</li>
+    </ul>
+
+    <p><b>Server backup and account transfer (from November 26, 2026)</b> — The following features are provided so that you can move your records when you change devices or between Android and iPhone.</p>
+    <ul>
+      <li>Server backup: when your game progress data changes, at most once every 10 minutes, the app stores one bundle of the game data on your device (currency, progress, captain name, purchase delivery records, etc.; the server sign-in key is excluded) on the Firebase server described in 4) below. The backup time, size, and app version are also recorded, and each new backup overwrites the previous one.</li>
+      <li>Transfer code: if you create a transfer code in Settings → [Transfer Account], you can enter that code on another device to load the same records. A code can be used only once within 30 minutes, and the server stores only a hash value of the code, not the code itself.</li>
+      <li>Transfer records: the server keeps the time of the transfer, the operating system and app version of the device transferred to, and the time of the backup that was loaded. To prevent misuse, for 7 days after a transfer, backups are made only from the device transferred to.</li>
+      <li>Incorrect code entry records: to prevent brute-force attempts, the number of incorrect entries per account and per connecting address (IP) is kept for 30 minutes.</li>
+      <li>Recovery code: if you lose your device, after verifying your identity through an inquiry with your "My ID" and purchase receipts, etc., the developer may issue a transfer code for recovery (valid for 24 hours).</li>
     </ul>
 
     <p>The captain name is a nickname used within the game and is stored on your device. However, if you use the leaderboard or battle features, it is also stored on the server described in 4) below and shown to other users. A name that does not meet our operating standards may be changed automatically, or changed or reset by the developer. We recommend that you do not enter personal information, such as your real name or contact details, as your captain name.</p>
@@ -694,9 +703,13 @@
       <li>Information from merging a temporary record created when the app was reinstalled into the original record (temporary game ID). After merging, the temporary account's name and ranking records are deleted.</li>
       <li>Personal mail (reward) records. Mail is displayed for 30 days from the date received.</li>
       <li>Purchase verification records (see the purchase verification server item under 2) In-App Purchases above)</li>
+      <li>Server backup and account transfer records (see 3) above)</li>
+      <li>Friend records (from December 1, 2026): your friend list, friend requests received and sent, and records of friend gifts given and received. Each item also stores the other user's captain name, face, and game ID.</li>
+      <li>In-app inquiries (from November 28, 2026): the content of your inquiry and the developer's reply, game ID, captain name, app version, operating system, game language, and the number of inquiries per day</li>
+      <li>Duplicate login check records: a device identifier (random value) created by the app and the last check time, so that the same account is not connected from multiple devices at the same time</li>
       <li>Communication records sent with server requests, such as your IP address (processed by Google; the developer does not use them to identify users)</li>
     </ul>
-    <p><b>Who can see it</b> — Your captain name and your stage, trophy, combat power, and ranking information are shown to other users on the leaderboard. In battles, your captain name, trophies, combat power, fleet setup, skins, and rank, title, and profile border may be used as opponent information for other users and shown to them. Battle reports also store the opponent's captain name and combat information, and even if you change your name, your previous name inside battle reports that have already been stored may not change. The anonymous account number and game ID are not shown on the app screen, but they are included in the server documents because of how the leaderboard data is structured. Your real name, contact details, payment information, and advertising identifier are not stored on this server.</p>
+    <p><b>Who can see it</b> — Your captain name and your stage, trophy, combat power, and ranking information are shown to other users on the leaderboard. In battles, your captain name, trophies, combat power, fleet setup, skins, and rank, title, and profile border may be used as opponent information for other users and shown to them. Battle reports also store the opponent's captain name and combat information, and even if you change your name, your previous name inside battle reports that have already been stored may not change. The anonymous account number and game ID are not shown on the app screen, but they are included in the server documents because of how the leaderboard data is structured. Your friends can see your captain name and face along with whether you are "online" (based on your last access time); users who are not your friends are not told whether you are online. In-app inquiries and their replies can be seen only by the user who made the inquiry and the developer. Your real name, contact details, payment information, and advertising identifier are not stored on this server.</p>
     <p>Ranking and battle records are managed by the server, and the app is restricted from writing to the server directly. Past records of the weekly leaderboard are preserved so that they can be viewed as this week's and last week's rankings. If you delete and reinstall the app, a new anonymous account is created and new records appear on the leaderboard; the records of the previous account may remain until you request their deletion. Battle reports are kept only for the most recent 30 battles per user, and other records may be kept on the server until you separately request their deletion.</p>
     <ul>
       <li><a href="https://firebase.google.com/support/privacy?hl=en" style="color: var(--cyan); text-decoration: none;">Privacy and Security in Firebase</a></li>
@@ -717,6 +730,15 @@
     <p><b>Purpose of use</b> — The records are used to adjust stage difficulty, identify errors and points where players drop out, compile statistics on active users and returning users, and check payment and advertising operations. The Captain name is used to identify users in the player list and to identify the recipients of mail or letters, such as announcements and reward mail.</p>
     <p><b>Who can view them</b> — These records can be viewed only by the developer, through an admin tool that can be accessed only with the developer's account. The developer uses them to check statistics, respond to user inquiries, send mail, change inappropriate Captain names, and delete usage records.</p>
     <p><b>Retention and deletion</b> — These records are kept for as long as the service is operated and are destroyed without delay when the service ends. Statistics that have been aggregated by date so that individuals cannot be identified may be kept separately. To have them deleted, tell us the "My ID" shown in the game's settings through [Contact] at the bottom of the settings screen, and we will delete your usage records (including the Captain name).</p>
+
+    <h3>5-2) Ad Performance Measurement (Google Analytics for Firebase · Android)</h3>
+    <p>Starting with Android app version 1.1.9, the app uses Google Analytics for Firebase to measure whether users who installed the app after seeing an ad actually play the game. In this process, the following information is sent to Google:</p>
+    <ul>
+      <li>App events: game usage events such as the first app launch and first stage clears</li>
+      <li>App instance ID (an identifier created for each installation) and advertising ID (Android Advertising ID, if allowed in your device settings)</li>
+      <li>Device information (model, operating system, language), app version, and approximate region based on IP address</li>
+    </ul>
+    <p>This information is used for ad performance measurement and ad optimization in Google Analytics and Google Ads, and is processed in accordance with Google's Privacy Policy and the Analytics data retention settings. Your captain name, real name, and contact details are not sent. The iPhone app does not currently send information through this feature. You can delete your advertising ID or turn off ads personalization in the ad settings of your Android device.</p>
 
     <h3>6) App Update and Time Check</h3>
     <p>When launched, the app checks whether a new update to the game content (code and images) is available and, if so, downloads and applies it. This feature uses the update servers of Expo (650 Industries, Inc.), and the following information is sent in the process:</p>
@@ -741,14 +763,15 @@
       <li>Google Play Games sign-in and the information processed during it are handled by Google under the <a href="https://policies.google.com/privacy" style="color: var(--cyan); text-decoration: none;">Google Privacy Policy</a>.</li>
     </ul>
 
-    <h3>8) Co-op Battle Game Server (Real-Time Battle Relay)</h3>
-    <p>Co-op Battle is a feature in which several users fight together in real time, and the developer operates a relay server that connects the users' apps.</p>
+    <h3>8) Co-op Battle and Chat Server (Real-Time Relay)</h3>
+    <p>Co-op Battle is a feature in which several users fight together in real time, and the developer operates a relay server that connects the users' apps. This server also relays home screen chat, whispers, and player news.</p>
     <ul>
       <li>Operation: Amazon Web Services (AWS) Lightsail Seoul region, at game.modooscoin.com (secure WebSocket)</li>
       <li>Information received: captain name, game ID (DS-...), captain face, ship skin, starting weapon, and upgrade information (for ship calculations), highest stage, anonymous account number (for signing the reward result slip), and connecting IP address (passed along during communication)</li>
       <li>Retention: kept only in the server's memory while a battle is in progress and disappears when it ends. Room numbers and captain names may remain in operating logs. Co-op Battle records (most recent 30 battles) are stored on the Firebase server described in 4) above.</li>
       <li>What other users can see: in the Co-op Battle lobby, rooms, and battles, your captain name, captain face, ship skin and weapons, and damage ranking are shown. The game ID is also passed to the apps of participants in the same room but is not shown on screen. In the lobby, the captain names and faces of up to 10 users are visible to others choosing a room.</li>
-      <li>Chat: only preset phrases and emoticons (macros) can be sent; there is no free-text chat.</li>
+      <li>Chat and whispers: in home and lobby chat and whispers, only the numbers of preset phrases and emoticons (macros) can be sent; there is no free-text chat. Chat messages are delivered to connected users together with your captain name, face, and game ID, and whispers are delivered only to the receiving user and are not stored on the server. Your block list is stored only on your device.</li>
+      <li>Player news: news such as stage clears and new Hell difficulty best records is shown to other users together with your captain name and face, and the most recent 30 items (within 7 days) are kept in a file on the server.</li>
     </ul>
 
     <h3>9) How Information Is Collected</h3>
@@ -765,15 +788,19 @@
       <li>When saving to and loading from Google Play Games Saved Games or iCloud cloud save</li>
       <li>When connecting to and playing on the Co-op Battle game server</li>
       <li>Through automatic communication between the app and Google and Apple services</li>
-      <li>When you contact us with inquiries, error reports, or refund requests</li>
+      <li>During server backup and account transfer, friend requests and gifts, and chat and whispers</li>
+      <li>When Google Analytics for Firebase events are sent on Android</li>
+      <li>When you write an in-app inquiry, or contact us with inquiries, error reports, or refund requests</li>
     </ul>
-    <p><b>Contact Us</b> — When you tap [Contact] at the bottom of Settings, your email app opens with your game ID, app version, and device information pre-filled in the body. It is sent to the developer only if you send the email yourself, and you can delete or edit the content before sending.</p>
+    <p><b>Contact Us</b> — When you write an inquiry in the [Contact] tab of the Mailbox, the content of your inquiry, your game ID, captain name, app version, operating system, and game language are stored on the server described in 4) above, and the developer's reply is stored with it and is visible only to you, the user who made the inquiry. When you tap [Contact] (email) at the bottom of Settings, your email app opens with your game ID, app version, and device information pre-filled in the body. The email is sent to the developer only if you send it yourself, and you can delete or edit the content before sending.</p>
 
     <!-- 2 -->
     <h2><span class="num">02</span>How We Use Information</h2>
     <p>The developer and the third-party services used in the app process the collected information for the following purposes:</p>
     <ul>
       <li>Saving and using game progress data, and cloud saving and loading</li>
+      <li>Server backup, transferring records when changing devices or between Android and iPhone, and recovering records</li>
+      <li>Adding friends, friend gifts, and showing online status, and relaying chat, whispers, and player news</li>
       <li>Connecting Co-op Battle rooms and relaying real-time play, granting co-op rewards, preventing duplicate captain names, and sending mail</li>
       <li>Granting the Google Play Games linking reward and preventing duplicate grants</li>
       <li>Compiling and displaying Ranked, Endless, and Battle rankings, matching battle opponents, and granting weekly rewards</li>
@@ -811,7 +838,12 @@
           <tr><th>Purchase records on the server (purchase identifier hash value, anonymous account number, product ID, purchase time, test purchase flag, time of recording)</th><td>Kept for as long as the service is operated (to prevent duplicate delivery and to confirm disputes). Deleted upon your deletion request, to the extent no legal retention obligation applies</td></tr>
           <tr><th>On-device item delivery record (purchase ledger)</th><td>Until the app is deleted or app data is cleared</td></tr>
           <tr><th>Purchase, payment, and refund history</th><td>As determined by Google Play's or Apple's policies and applicable law (kept by Google and Apple)</td></tr>
-          <tr><th>Customer inquiry and dispute records</th><td>3 years from the date of resolution</td></tr>
+          <tr><th>Server backup (game data bundle) and backup information (time, size, app version)</th><td>Kept for as long as the service is operated (each new backup overwrites the previous one), and deleted upon your deletion request</td></tr>
+          <tr><th>Account transfer records (time of transfer, device operating system, app version) and transfer code hash values</th><td>A transfer code becomes invalid after 30 minutes or once it has been used. Transfer records are kept for as long as the service is operated and deleted upon your deletion request (incorrect code entry records are kept for 30 minutes)</td></tr>
+          <tr><th>Friend records (friend list, requests received and sent, gift records)</th><td>Kept for as long as the service is operated, and deleted upon your deletion request</td></tr>
+          <tr><th>Player news (captain name, face, news content)</th><td>Only the most recent 30 items within 7 days are kept</td></tr>
+          <tr><th>Customer inquiry and dispute records (including in-app inquiry content and replies)</th><td>3 years from the date of resolution</td></tr>
+          <tr><th>Google Analytics for Firebase information (Android)</th><td>As determined by the Google Analytics data retention settings and Google's policies</td></tr>
           <tr><th>AdMob advertising information</th><td>As determined by Google's Privacy Policy and ad data retention policies</td></tr>
           <tr><th>Update check information</th><td>As determined by Expo's Privacy Policy</td></tr>
         </tbody>
@@ -827,11 +859,12 @@
           <tr><th>Google LLC and ad partners</th><td>Google AdMob</td><td>Advertising ID, IP address, approximate location, device information, ad impressions/clicks/views, and app usage information</td><td>Ad serving, personalized ads, performance measurement, fraud prevention</td><td>As determined by the policies of Google and its ad partners</td></tr>
           <tr><th>Google LLC and Google Play payment entities</th><td>Google Play Billing</td><td>Product ID, order/transaction ID, purchase token, purchase date and time, and purchase/refund status</td><td>Payment processing, purchase verification, item delivery, purchase restoration, refunds, and fraud prevention</td><td>As determined by Google's policies and applicable law</td></tr>
           <tr><th>Apple Inc.</th><td>App Store in-app purchases, App Tracking Transparency (iOS)</td><td>Product ID, transaction ID, purchase date and time, purchase/refund status, and tracking permission status</td><td>Payment processing, purchase verification, item delivery, purchase restoration, refunds, and tracking permission management</td><td>As determined by Apple's policies and applicable law</td></tr>
-          <tr><th>Google LLC (Google Cloud, Firebase)</th><td>Leaderboard and battle server (Firebase Anonymous Authentication, Cloud Firestore, Cloud Functions, Seoul region)</td><td>Anonymous account number, game ID, captain name, ranking and battle records, trophies, combat power, fleet setup, titles, ranks, profile borders, number of skin fragments owned, battle reports, mail and shop usage records, game usage records (sessions, battles, ads, progress, currencies held, device information), communication records (IP address, etc.)</td><td>Providing leaderboard and battle features, keeping records, granting weekly rewards, preventing abnormal use, analyzing usage statistics and balancing the game</td><td>For as long as the service is operated, or until you request deletion (Google's communication records are subject to Google's policies)</td></tr>
+          <tr><th>Google LLC (Google Cloud, Firebase)</th><td>Leaderboard and battle server (Firebase Anonymous Authentication, Cloud Firestore, Cloud Functions, Seoul region)</td><td>Anonymous account number, game ID, captain name, ranking and battle records, trophies, combat power, fleet setup, titles, ranks, profile borders, number of skin fragments owned, battle reports, mail and shop usage records, game usage records (sessions, battles, ads, progress, currencies held, device information), server backup data, account transfer records, friend records, in-app inquiries, duplicate login check records, communication records (IP address, etc.)</td><td>Providing leaderboard and battle features, keeping records, granting weekly rewards, preventing abnormal use, analyzing usage statistics and balancing the game, transferring and recovering records, providing friend and inquiry features</td><td>For as long as the service is operated, or until you request deletion (Google's communication records are subject to Google's policies)</td></tr>
           <tr><th>Google LLC (Google Cloud)</th><td>Purchase verification server hosting (Cloud Functions, Seoul region)</td><td>Purchase token or Apple-signed transaction information, product ID, product type, package name, platform (information stored: purchase identifier hash value, anonymous account number, product ID, purchase time, test purchase flag, time of recording)</td><td>Verifying that a purchase is valid (Google Play Developer API lookup, Apple receipt signature verification) and preventing duplicate delivery</td><td>The original purchase token and receipt are not stored. Purchase records are kept for as long as the service is operated</td></tr>
           <tr><th>Google LLC</th><td>Google Play Games (player ID verification, Saved Games) — Android</td><td>Player ID, gamer name, cloud save data (all game progress data and the server sign-in key)</td><td>Sign-in verification, linking reward, cloud saving and loading</td><td>For the period set by Google's policies (until you delete it yourself)</td></tr>
           <tr><th>Apple Inc.</th><td>iCloud key-value storage — iPhone</td><td>Cloud save data (all game progress data and the server sign-in key)</td><td>Cloud saving and loading</td><td>For the period set by Apple's policies (until you delete it yourself)</td></tr>
-          <tr><th>Amazon Web Services, Inc. (AWS)</th><td>Co-op Battle game server hosting (Lightsail Seoul region, game.modooscoin.com)</td><td>Captain name, game ID, captain face, ship skin, starting weapon, upgrade information, highest stage, anonymous account number, connecting IP address, operating logs (room number, captain name)</td><td>Relaying real-time Co-op Battle play and signing co-op reward results</td><td>Kept in server memory only while a battle is in progress; operating logs for as long as operationally necessary</td></tr>
+          <tr><th>Amazon Web Services, Inc. (AWS)</th><td>Co-op Battle game server hosting (Lightsail Seoul region, game.modooscoin.com)</td><td>Captain name, game ID, captain face, ship skin, starting weapon, upgrade information, highest stage, anonymous account number, connecting IP address, chat and whispers (phrase and emoticon numbers), player news, operating logs (room number, captain name)</td><td>Relaying real-time Co-op Battle play, signing co-op reward results, and relaying chat, whispers, and player news</td><td>Kept in server memory only while a battle is in progress (whispers are not stored; player news is kept for the most recent 30 items within 7 days); operating logs for as long as operationally necessary</td></tr>
+          <tr><th>Google LLC</th><td>Google Analytics for Firebase (Android)</td><td>App events (first launch, first stage clears, etc.), app instance ID, advertising ID (if allowed), device information, app version, approximate region</td><td>Ad performance measurement and ad optimization (linked with Google Ads)</td><td>As determined by the Google Analytics data retention settings and Google's policies</td></tr>
           <tr><th>650 Industries, Inc. (Expo)</th><td>App update server</td><td>IP address, platform, app version, update identifier</td><td>Checking for and delivering app updates</td><td>As determined by Expo's policies</td></tr>
           <tr><th>Google LLC</th><td>Server time check (www.google.com)</td><td>IP address</td><td>Operating features based on server time (energy, challenge count, weekly rewards, etc.)</td><td>As determined by Google's policies</td></tr>
           <tr><th>Google LLC, Apple Inc.</th><td>Checking for new store versions (Google Play, Apple App Store)</td><td>App version, package name / bundle ID, IP address (on iPhone, including the country code of the device's region)</td><td>Notifying you of new versions</td><td>As determined by each provider's policies</td></tr>
@@ -848,14 +881,14 @@
     </ul>
 
     <h3>3) International Processing and Transfer</h3>
-    <p>Google AdMob, Google Play Billing, Google Firebase (leaderboard and battle server), Google Play Games, Google server time check, the Apple App Store, Apple iCloud, AWS (Co-op Battle game server), and Expo's update servers may be provided through servers located outside the Republic of Korea. As a result, personal information may be processed and stored outside Korea. The server functions operated by the developer (leaderboard and battle, purchase verification) are located in the Seoul region of the Republic of Korea, but because of the nature of Google's infrastructure, some information may be processed outside Korea. The Co-op Battle game server is in the AWS Seoul region, but it is operated by a U.S. entity (Amazon Web Services, Inc.), and cloud saves through Google Play Games and Apple iCloud may also pass through servers outside Korea.</p>
+    <p>Google AdMob, Google Play Billing, Google Firebase (leaderboard and battle server), Google Analytics for Firebase, Google Play Games, Google server time check, the Apple App Store, Apple iCloud, AWS (Co-op Battle game server), and Expo's update servers may be provided through servers located outside the Republic of Korea. As a result, personal information may be processed and stored outside Korea. The server functions operated by the developer (leaderboard and battle, purchase verification) are located in the Seoul region of the Republic of Korea, but because of the nature of Google's infrastructure, some information may be processed outside Korea. The Co-op Battle game server is in the AWS Seoul region, but it is operated by a U.S. entity (Amazon Web Services, Inc.), and cloud saves through Google Play Games and Apple iCloud may also pass through servers outside Korea.</p>
     <div class="data-table-wrap">
       <table class="data-table">
         <thead><tr><th>Recipient</th><th>Destination country</th><th>Information transferred</th><th>Purpose</th><th>Timing and method</th></tr></thead>
         <tbody>
-          <tr><th>Google LLC and its affiliates</th><td>United States and other countries where Google data centers are located</td><td>Advertising ID, IP address, device information, ad usage information, product ID, transaction ID, purchase token, purchase status, anonymous account number, captain name, ranking and battle records, battle reports, number of skin fragments owned, game usage records, Co-op Battle records, Play Games player ID, and cloud save data (all game progress data)</td><td>Providing advertising, payment, security, leaderboard and battle services, Co-op Battle records, the linking reward, cloud save, and server time checks, and analyzing usage statistics</td><td>Transmitted over encrypted networks when the related features are used</td></tr>
+          <tr><th>Google LLC and its affiliates</th><td>United States and other countries where Google data centers are located</td><td>Advertising ID, IP address, device information, ad usage information, product ID, transaction ID, purchase token, purchase status, anonymous account number, captain name, ranking and battle records, battle reports, number of skin fragments owned, game usage records, Co-op Battle records, Play Games player ID, cloud save data (all game progress data), server backup data, account transfer records, friend records, in-app inquiries, and Analytics events and app instance ID</td><td>Providing advertising, payment, security, leaderboard and battle services, Co-op Battle records, the linking reward, cloud save, and server time checks, analyzing usage statistics, transferring and recovering records, friend and inquiry features, and ad performance measurement</td><td>Transmitted over encrypted networks when the related features are used</td></tr>
           <tr><th>Apple Inc.</th><td>United States and other countries where Apple data centers are located</td><td>Product ID, transaction ID, purchase date and time, purchase status, tracking permission status (iOS), and iCloud cloud save data (all game progress data)</td><td>Processing in-app purchases, managing tracking permission, and cloud saving and loading</td><td>Transmitted over encrypted networks when the related features are used</td></tr>
-          <tr><th>Amazon Web Services, Inc. (AWS)</th><td>United States (the server is in the Seoul region, Republic of Korea)</td><td>Captain name, game ID, ship information, highest stage, anonymous account number, connecting IP address</td><td>Relaying real-time Co-op Battle play</td><td>Transmitted over an encrypted secure WebSocket when Co-op Battle is used</td></tr>
+          <tr><th>Amazon Web Services, Inc. (AWS)</th><td>United States (the server is in the Seoul region, Republic of Korea)</td><td>Captain name, game ID, ship information, highest stage, anonymous account number, connecting IP address, chat and whispers (phrase numbers), player news</td><td>Relaying real-time Co-op Battle play, and relaying chat, whispers, and player news</td><td>Transmitted over an encrypted secure WebSocket when Co-op Battle is used</td></tr>
           <tr><th>650 Industries, Inc. (Expo)</th><td>United States</td><td>IP address, platform, app version, update identifier</td><td>Checking for and delivering app updates</td><td>Transmitted over encrypted networks when the app is launched</td></tr>
         </tbody>
       </table>
@@ -872,7 +905,7 @@
       <li>Request suspension of processing</li>
       <li>Request access to, correction of, or deletion of the captain name and records stored on the leaderboard and battle server (please tell us your captain name or game ID, and we will process the request after verification)</li>
       <li>Request deletion of your game usage records (tell us the "My ID" shown in the game's settings through [Contact] at the bottom of the settings screen, and we will delete your usage records)</li>
-      <li>Request deletion of records stored on the server, such as Co-op Battle records, mail, and Play Games link records (see 6) Account and Data Deletion Requests below)</li>
+      <li>Request deletion of records stored on the server, such as Co-op Battle records, mail, Play Games link records, server backups, account transfer records, and friend records (see 6) Account and Data Deletion Requests below)</li>
       <li>Opt out of ads personalization</li>
       <li>Reset or delete your advertising ID</li>
       <li>Withdraw iOS tracking permission (iPhone Settings → Privacy &amp; Security → Tracking)</li>
@@ -893,7 +926,7 @@
     <p>Under Hatch has no account registration, so there is no separate account; the server stores records linked to the anonymous account number and game ID that the app creates automatically. You can request deletion of these records as follows.</p>
     <ul>
       <li><b>How to request</b> — Through [Contact] at the bottom of the game settings, or by email to modoolabs1730@gmail.com, tell us the "My ID" shown in the settings window and request deletion.</li>
-      <li><b>What is deleted</b> — On the server: game usage records, ranking, Endless, and Arena records, battle reports, skin fragments, Co-op Battle records, mail, captain name registration, and Google Play Games link records. Purchase records are kept only to the extent needed for legal retention obligations and dispute handling, and the rest are deleted.</li>
+      <li><b>What is deleted</b> — On the server: game usage records, ranking, Endless, and Arena records, battle reports, skin fragments, Co-op Battle records, mail, captain name registration, Google Play Games link records, server backups, account transfer records, and friend records (including your name and face remaining in other users' friend lists). In-app inquiry records are kept for 3 years from the date of resolution for dispute handling and then deleted. Purchase records are kept only to the extent needed for legal retention obligations and dispute handling, and the rest are deleted.</li>
       <li><b>Processing time</b> — After verifying your identity, we process the request and notify you of the result within 10 days of receipt. If it is unavoidably delayed, we will first tell you the reason and the expected date.</li>
       <li><b>Data you delete yourself</b> — You can delete game data on your device by deleting the app or clearing its app data, and cloud save data by deleting the Saved Games in Google Play Games on Android or by using Manage iCloud Storage in Settings on iPhone. The developer cannot delete this cloud storage.</li>
     </ul>
@@ -928,9 +961,10 @@
       If advertising networks, in-app payments, analytics tools, cloud storage, updates, or account features are added or changed, we will update this policy to reflect the information actually processed and the purposes of processing.
     </p>
     <div class="callout">
-      Announced: November 14, 2026<br>
-      Effective: November 21, 2026<br>
-      Changes: (1) Added cloud save (Android Google Play Games Saved Games, iPhone iCloud); (2) revised the Google Play Games section so that the player ID is sent to the server for the linking reward; (3) added the Co-op Battle game server (AWS Seoul region); (4) added Co-op Battle records, captain name uniqueness records, temporary record merge information, and mail records to the items stored on the Firebase server; (5) added Co-op Battle results and help page views to game usage records; (6) added an "Account and Data Deletion Requests" section; (7) reflected Google Play Games, iCloud, and AWS in the retention, third-party sharing, and international transfer tables (previous revisions: November 8, 2026 / October 27, 2026 / October 25, 2026 / October 22, 2026 / October 18, 2026 / initial version effective October 10, 2026)
+      Announced: December 1, 2026<br>
+      Effective: December 1, 2026<br>
+      Changes: (1) Added server backup and account transfer (transfer codes and recovery codes), and revised the sentence stating that "records are not transferred between Android and iPhone"; (2) added what is stored for in-app inquiries (the Mailbox [Contact] tab); (3) added the friend feature (friend list, requests, gifts, online status); (4) renamed the Co-op Battle server section to "Co-op Battle and Chat Server" and added home chat, whispers, and player news; (5) added Google Analytics for Firebase (Android ad performance measurement); (6) added duplicate login check records; (7) reflected the above items in the retention, third-party sharing, and international transfer tables and in the deletion targets<br>
+      Previous revision (effective November 21, 2026): (1) Added cloud save (Android Google Play Games Saved Games, iPhone iCloud); (2) revised the Google Play Games section so that the player ID is sent to the server for the linking reward; (3) added the Co-op Battle game server (AWS Seoul region); (4) added Co-op Battle records, captain name uniqueness records, temporary record merge information, and mail records to the items stored on the Firebase server; (5) added Co-op Battle results and help page views to game usage records; (6) added an "Account and Data Deletion Requests" section; (7) reflected Google Play Games, iCloud, and AWS in the retention, third-party sharing, and international transfer tables (earlier revisions: November 8, 2026 / October 27, 2026 / October 25, 2026 / October 22, 2026 / October 18, 2026 / initial version effective October 10, 2026)
     </div>
 
     <!-- 6 -->
@@ -988,7 +1022,7 @@
     </p>
 
     <p style="margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-family: var(--font-mono); font-size: 12px; text-align: right;">
-      Last updated: 2026-11-14
+      Last updated: 2026-12-01
     </p>
 
   </main>
