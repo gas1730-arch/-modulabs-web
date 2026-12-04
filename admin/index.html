@@ -624,6 +624,35 @@
       });
       if (rows.length === 0) { const row = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = head.length; td.textContent = '기록이 없습니다'; td.className = 'empty'; row.appendChild(td); t.appendChild(row); }
     }
+    // 표 정렬(형 요청 2026-12-04): 제목 칸을 누르면 그 칸 기준으로 다시 나열. 처음 누르면 큰 순서(▼), 또 누르면 작은 순서(▲)
+    // keys[c] = 그 칸의 원래 값(글자로 바꾸기 전 숫자·시각)을 꺼내는 함수. 없는 칸은 정렬하지 않는다
+    const sortState = {};
+    function sortRows(id, rows, keys) {
+      const st = sortState[id];
+      if (!st || !keys[st.col]) return rows;
+      const k = keys[st.col];
+      return [...rows].sort((a, b) => {
+        const x = k(a), y = k(b);
+        const c = typeof x === 'string' && typeof y === 'string' ? x.localeCompare(y, 'ko') : (x ?? 0) - (y ?? 0);
+        return c * st.dir;
+      });
+    }
+    function sortHeads(id, keys, redraw) {
+      const st = sortState[id];
+      $(id).querySelectorAll('tr:first-child th').forEach((th, c) => {
+        if (!keys[c]) return;
+        th.style.cursor = 'pointer';
+        th.title = '눌러서 정렬';
+        if (st && st.col === c) { th.textContent += st.dir > 0 ? ' ▲' : ' ▼'; th.style.color = 'var(--cyan)'; }
+        th.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const s = sortState[id];
+          sortState[id] = { col: c, dir: s && s.col === c ? -s.dir : -1 };
+          redraw();
+        });
+      });
+    }
+    const verKey = (v) => String(v || '').split('.').map((n) => n.padStart(4, '0')).join('.');
     function kpis(id, pairs) {
       const el = $(id);
       el.innerHTML = '';
@@ -921,7 +950,14 @@
       const buyers = new Set(real.map((p) => p.uid)).size;
       kpis('saleKpis', [['매출', won(total), `${real.length}건`], ['결제한 사람', buyers.toLocaleString('ko-KR'), buyers ? '1인 평균 ' + won(total / buyers) : ''], ['시험 결제', String(r.purchases.length - real.length) + '건', '라이선스·샌드박스']]);
       table('saleByItem', ['상품', '건수', '금액'], Object.entries(byItem).sort((a, b) => b[1].krw - a[1].krw).map(([k, v]) => [k, v.n, won(v.krw)]));
-      table('saleList', ['시각', '상품', '금액', '시험', '계정'], [...r.purchases].sort((a, b) => b.time - a.time).slice(0, 100).map((p) => [new Date(p.time).toLocaleString('ko-KR'), p.storeId, won(p.krw), p.test ? '시험' : '', (p.uid ?? '').slice(0, 8)]));
+      // 최근 구매: 기본은 최신 순 100건. 제목을 누르면 정렬, 계정은 UID 전체(형 요청 2026-12-04, 예전엔 앞 8자리)
+      const saleKeys = [(p) => p.time, (p) => p.storeId, (p) => p.krw, (p) => (p.test ? 1 : 0), (p) => p.uid ?? ''];
+      const drawSaleList = () => {
+        const recent = [...r.purchases].sort((a, b) => b.time - a.time).slice(0, 100);
+        table('saleList', ['시각', '상품', '금액', '시험', '계정(UID)'], sortRows('saleList', recent, saleKeys).map((p) => [new Date(p.time).toLocaleString('ko-KR'), p.storeId, won(p.krw), p.test ? '시험' : '', p.uid ?? '']));
+        sortHeads('saleList', saleKeys, drawSaleList);
+      };
+      drawSaleList();
     }
 
     // ── 원본 기록(하루씩, 50명씩) ──
@@ -1067,7 +1103,11 @@
         const m = Math.floor((Number(sec) || 0) / 60);
         return m <= 0 ? '' : m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간 ${m % 60}분`;
       };
+      // 표 정렬(형 요청 2026-12-04): 제목을 누르면 그 기준으로 pRows 순서를 바꿔 다시 그린다(아래 줄 누르기·상세가 pRows[i] 를 그대로 쓴다)
+      const pKeys = [(x) => x.name || '', (x) => x.pid || '', (x) => x.os || '', (x) => verKey(x.v), (x) => x.inst || '', (x) => (x.arenaOnly ? 0 : x.last || 0), (x) => Number(x.playSec) || 0, (x) => x.krw || 0, (x) => x.accounts || 0];
+      pRows = sortRows('playerList', pRows, pKeys);
       table('playerList', ['닉네임', '내 ID', '폰', '버전', '설치일', '마지막 접속', '게임 시간', '결제', '계정', ''], pRows.map((x) => [(x.name || '-') + (x.empty ? ' · 기록 없음' : x.stage ? ` · ${x.stage}스테이지` + (x.hell ? ` · 지옥 ${x.hell}` : '') : ''), x.pid || '-', x.os || '-', x.v || '-', x.inst || '-', x.arenaOnly ? '(이용 기록 없음)' : ago(x.last), playT(x.playSec), x.krw ? won(x.krw) : '', x.accounts > 1 ? `${x.accounts}개` : '', '']));
+      sortHeads('playerList', pKeys, drawPlayers);
       [...$('playerList').querySelectorAll('tr')].slice(1).forEach((tr, i) => {
         if (!pRows[i]) return;
         // 재방문한 사람(형 요청 2026-11-23): 설치일보다 뒤인 날에 들어온 적이 있으면 닉네임을 청록색, 서버가 센 날 수(rdays)가 있으면 '· 재방문 N일'
@@ -1131,7 +1171,7 @@
     }
     async function loadPlayers(opt = {}) {
       const q = opt.q ?? '';
-      if (!opt.more) { pRows = []; pAfter = null; pSort = opt.sort ?? ''; }
+      if (!opt.more) { pRows = []; pAfter = null; pSort = opt.sort ?? ''; delete sortState.playerList; } // 새 목록은 서버 순서(최근 접속·설치일)로 시작
       uhMsg(q ? '찾는 중…' : '불러오는 중…');
       try {
         const range = pSort === 'new' ? { sort: 'new', from: $('pNewFrom').value, to: $('pNewTo').value } : {};
