@@ -98,6 +98,9 @@
     #pid { min-width: 240px; }
     label { font-size: 13px; color: var(--text-2); display: inline-flex; gap: 6px; align-items: center; }
     .hint { font-size: 12px; color: var(--muted); }
+    /* 탭 빨간 숫자 배지(형 요청 2026-12-07: 새 결제·채팅 신고·문의) */
+    .badge-n { display: inline-block; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: #ef4444; color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; vertical-align: middle; }
+    .badge-n.hidden { display: none; }
     .msg { font-size: 13px; min-height: 20px; margin-bottom: 6px; color: var(--text-2); }
     h3 { font-size: 14px; margin: 18px 0 8px; color: var(--text-2); }
     .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
@@ -219,12 +222,12 @@
         <button data-tab="installs">설치</button>
         <button data-tab="stages">스테이지</button>
         <button data-tab="flow">광고·흐름</button>
-        <button data-tab="sales">매출</button>
+        <button data-tab="sales">매출 <span id="saleNewN" class="badge-n hidden"></span></button>
         <button data-tab="raw">원본 기록</button>
         <button data-tab="player">플레이어</button>
         <button data-tab="post">공지·우편</button>
-        <button data-tab="ask">문의·질문 <span id="askOpenN" class="hint"></span></button>
-        <button data-tab="chat">채팅 신고 <span id="chatOpenN" class="hint"></span></button>
+        <button data-tab="ask">문의·질문 <span id="askOpenN" class="badge-n hidden"></span></button>
+        <button data-tab="chat">채팅 신고 <span id="chatOpenN" class="badge-n hidden"></span></button>
       </div>
       <p class="msg" id="uhMsg"></p>
 
@@ -712,6 +715,7 @@
       if (t === 'post') { loadNotices(); loadMails(); }
       if (t === 'ask') { loadAsks(); loadFaqs(); }
       if (t === 'chat') loadChat();
+      if (t === 'sales') markSalesSeen();
       if (t === 'player' && pRows.length === 0) loadPlayers();
       if (t === 'installs' && !calLoaded) loadCal();
     }
@@ -1236,7 +1240,7 @@
         const r = await call('adminInquiry', $('askOnlyOpen').checked ? { status: 'open' } : {});
         box.innerHTML = '';
         const openN = r.list.filter((x) => x.status !== 'done').length;
-        $('askOpenN').textContent = openN > 0 ? `(${openN})` : '';
+        setBadge('askOpenN', openN);
         if (r.list.length === 0) { box.textContent = '없습니다'; return; }
         for (const x of r.list) {
           const card = mk('div', 'ask' + (x.status !== 'done' ? ' open' : ''));
@@ -1345,7 +1349,7 @@
         $('chatOn').textContent = conf.on ? '켜짐' : '꺼짐';
         $('chatOn').classList.toggle('on', conf.on);
         $('chatToggle').textContent = conf.on ? '끄기' : '켜기';
-        $('chatOpenN').textContent = rep.open.length > 0 ? `(${rep.open.length})` : '';
+        setBadge('chatOpenN', rep.open.length);
         const box = $('chatReports');
         box.innerHTML = '';
         if (rep.open.length === 0) box.textContent = '없습니다';
@@ -1685,9 +1689,58 @@
       setDays(30); $('rawDay').value = today();
       setTab(startTab);
       loadUhStats();
+      startBadges();
       return true;
     }
     $('uhBack').addEventListener('click', () => { show('uh', false); show('dashboard', true); saveSpot(''); });
+    // ── 배지(형 요청 2026-12-07) ── 1분마다 서버 함수 adminBadges: 새 결제(매출 탭을 마지막으로 연 뒤)·답 안 단 문의·처리 안 한 채팅 신고.
+    // 탭 이름 옆 빨간 숫자 + 브라우저 탭 제목 앞 (N). 새 결제가 오면 화면 위 알림 한 줄
+    const SEEN_KEY = 'uh_sales_seen_v1';
+    let badgeTimer = null;
+    let badgeCounts = { sale: 0, ask: 0, chat: 0 };
+    const baseTitle = document.title;
+    function setBadge(id, n) {
+      const el = $(id);
+      if (!el) return;
+      el.textContent = n > 99 ? '99+' : String(n);
+      el.classList.toggle('hidden', !(n > 0));
+      if (id === 'saleNewN') badgeCounts.sale = n;
+      if (id === 'askOpenN') badgeCounts.ask = n;
+      if (id === 'chatOpenN') badgeCounts.chat = n;
+      const sum = badgeCounts.sale + badgeCounts.ask + badgeCounts.chat;
+      document.title = (sum > 0 ? `(${sum}) ` : '') + baseTitle;
+    }
+    function salesSeenAt() {
+      const v = Number(localStorage.getItem(SEEN_KEY));
+      if (v > 0) return v;
+      const now = Date.now();
+      localStorage.setItem(SEEN_KEY, String(now)); // 처음 쓰는 날: 지금부터 센다
+      return now;
+    }
+    function markSalesSeen() {
+      localStorage.setItem(SEEN_KEY, String(Date.now()));
+      setBadge('saleNewN', 0);
+    }
+    let lastBuyNote = 0;
+    async function pollBadges() {
+      try {
+        const r = await call('adminBadges', { since: salesSeenAt() });
+        const real = r.buys.filter((b) => !b.test);
+        if (tab !== 'sales') setBadge('saleNewN', real.length);
+        setBadge('askOpenN', r.inqOpen);
+        if (r.chatOpen >= 0) setBadge('chatOpenN', r.chatOpen);
+        const newest = real[0];
+        if (newest && newest.time > lastBuyNote && lastBuyNote > 0) uhMsg(`💰 새 결제: ${newest.storeId} ${won(newest.krw)} (${new Date(newest.time).toLocaleTimeString('ko-KR')})`);
+        if (newest) lastBuyNote = Math.max(lastBuyNote, newest.time);
+        else if (lastBuyNote === 0) lastBuyNote = 1;
+      } catch {}
+    }
+    function startBadges() {
+      if (badgeTimer) return;
+      pollBadges();
+      badgeTimer = setInterval(pollBadges, 60000);
+    }
+
     window.__openUnderHatch = openUnderHatch;
 
     // ── 오이밭 수호대(2026-10-27) ──────────────────────────────────────────────
