@@ -1693,7 +1693,7 @@
       return true;
     }
     $('uhBack').addEventListener('click', () => { show('uh', false); show('dashboard', true); saveSpot(''); });
-    // ── 배지(형 요청 2026-12-07) ── 1분마다 서버 함수 adminBadges: 새 결제(매출 탭을 마지막으로 연 뒤)·답 안 단 문의·처리 안 한 채팅 신고.
+    // ── 배지(형 요청 2026-12-07) ── 5분마다(돌아오면 바로) 서버 함수 adminBadges: 새 결제(매출 탭을 마지막으로 연 뒤)·답 안 단 문의·처리 안 한 채팅 신고.
     // 탭 이름 옆 빨간 숫자 + 브라우저 탭 제목 앞 (N). 새 결제가 오면 화면 위 알림 한 줄
     const SEEN_KEY = 'uh_sales_seen_v1';
     let badgeTimer = null;
@@ -1722,7 +1722,9 @@
       setBadge('saleNewN', 0);
     }
     let lastBuyNote = 0;
+    let badgeAt = 0;
     async function pollBadges() {
+      badgeAt = Date.now();
       try {
         const r = await call('adminBadges', { since: salesSeenAt() });
         const real = r.buys.filter((b) => !b.test);
@@ -1738,7 +1740,9 @@
     function startBadges() {
       if (badgeTimer) return;
       pollBadges();
-      badgeTimer = setInterval(pollBadges, 60000);
+      badgeTimer = setInterval(() => { if (!document.hidden) pollBadges(); }, 5 * 60000); // 5분마다(형 요청 2026-12-07: 1분은 너무 잦다), 안 보고 있는 탭이면 건너뛴다
+      // 다른 탭·창에 있다가 돌아오면 바로 한 번(마지막 확인 1분 넘었을 때만)
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - badgeAt > 60000) pollBadges(); });
     }
 
     window.__openUnderHatch = openUnderHatch;
