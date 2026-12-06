@@ -224,6 +224,7 @@
         <button data-tab="player">플레이어</button>
         <button data-tab="post">공지·우편</button>
         <button data-tab="ask">문의·질문 <span id="askOpenN" class="hint"></span></button>
+        <button data-tab="chat">채팅 신고 <span id="chatOpenN" class="hint"></span></button>
       </div>
       <p class="msg" id="uhMsg"></p>
 
@@ -416,6 +417,31 @@
             <h3>지금 앱에 보이는 질문</h3>
             <p class="hint">[고치기]를 누르면 위 칸에 채워집니다. 기본 질문(코드)은 지울 수 없어서 [숨기기]로 가리고, [되돌리기]로 원래대로 돌립니다. 줄을 누르면 4개 언어 내용이 펼쳐집니다.</p>
             <div id="faqList"></div>
+          </div>
+        </div>
+      </div>
+      <div class="pane hidden" id="pane-chat">
+        <!-- 자유 채팅 관리(형 결정 2026-12-06): 서버 함수 adminChat → 협동 서버. 신고·정지·삭제·켜고 끄기. 유저 글은 textContent 로만 넣는다 -->
+        <div class="row" style="margin-bottom:8px;gap:8px;flex-wrap:wrap;align-items:center">
+          <b>자유 채팅</b> <span id="chatOn" class="badge"></span>
+          <button id="chatToggle" type="button"></button>
+          <button id="chatReload" type="button">새로 고침</button>
+          <span class="hint">끄면 앱에서 입력칸이 사라지고 매크로 채팅만 됩니다(바로 반영). 서로 다른 3명이 신고한 글은 자동으로 숨겨집니다.</span>
+        </div>
+        <div class="cols">
+          <div class="form">
+            <h3>처리 안 한 신고</h3>
+            <p class="hint">애플 규정상 신고는 빨리 처리해야 합니다(하루 안 권장). 문제없으면 [처리 완료], 문제 있으면 글 삭제·정지 뒤 [처리 완료].</p>
+            <div id="chatReports"></div>
+            <details class="pick"><summary>처리한 신고(최근 100개)</summary><div id="chatDone"></div></details>
+            <h3>채팅 정지 중</h3>
+            <div id="chatBans"></div>
+          </div>
+          <div class="form">
+            <h3>최근 대화</h3>
+            <div class="row"><select id="chatCh"><option value="all">전체</option><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh-TW">繁體中文</option></select></div>
+            <p class="hint">방마다 최근 50줄(3일)만 서버에 남습니다. 귓속말은 저장하지 않습니다(신고된 것만 신고 기록에 남음).</p>
+            <div id="chatLog"></div>
           </div>
         </div>
       </div>
@@ -685,6 +711,7 @@
       uhMsg('');
       if (t === 'post') { loadNotices(); loadMails(); }
       if (t === 'ask') { loadAsks(); loadFaqs(); }
+      if (t === 'chat') loadChat();
       if (t === 'player' && pRows.length === 0) loadPlayers();
       if (t === 'installs' && !calLoaded) loadCal();
     }
@@ -1245,6 +1272,111 @@
       } catch (e) { box.textContent = ''; uhMsg('문의를 불러오지 못했습니다: ' + errText(e), true); }
     }
     $('askReload').addEventListener('click', () => loadAsks());
+
+    // ── 자유 채팅 관리(형 결정 2026-12-06) ── 서버 함수 adminChat(op) → 협동 서버. 유저 글은 textContent 로만
+    const CH_NAME = { all: '전체', ko: '한국어 방', en: 'English 방', ja: '日本語 방', 'zh-TW': '繁體中文 방', w: '귓속말' };
+    const WHY_NAME = { abuse: '욕설·비방', spam: '도배·광고', scam: '사기', sexual: '음란', other: '기타' };
+    let chatState = { on: false, log: null };
+    const when = (t) => new Date(t).toLocaleString('ko-KR');
+    function chatActs(box, pid, mid, after) {
+      // 글 삭제·정지 버튼 묶음
+      const btns = mk('div', 'btns');
+      if (mid) {
+        const del = mk('button', 'danger', '글 삭제');
+        del.addEventListener('click', async () => {
+          if (!confirm('이 글을 지울까요? 모든 사람 채팅 창에서 사라집니다.')) return;
+          try { await call('adminChat', { op: 'del', mid }); uhMsg('지웠습니다'); after && after(); } catch (e) { uhMsg('실패: ' + errText(e), true); }
+        });
+        btns.appendChild(del);
+      }
+      if (pid) {
+        for (const [days, label] of [[1, '1일 정지'], [7, '7일 정지'], [30, '30일 정지'], [-1, '영구 정지']]) {
+          const b = mk('button', days < 0 ? 'danger' : '', label);
+          b.addEventListener('click', async () => {
+            if (!confirm(`${pid} 의 채팅을 ${days < 0 ? '영구히' : days + '일 동안'} 막을까요? 게임은 계속 할 수 있습니다.`)) return;
+            try { await call('adminChat', { op: 'ban', pid, days }); uhMsg('정지했습니다'); loadChat(); } catch (e) { uhMsg('실패: ' + errText(e), true); }
+          });
+          btns.appendChild(b);
+        }
+        const who = mk('button', '', '플레이어 보기');
+        who.addEventListener('click', async () => { $('pid').value = pid; await loadPlayers({ q: pid }); setTab('player'); });
+        btns.appendChild(who);
+      }
+      box.appendChild(btns);
+      return btns;
+    }
+    function reportCard(x, open) {
+      const card = mk('div', 'ask' + (open ? ' open' : ''));
+      const m = x.msg || {};
+      const whys = {};
+      for (const b of x.by || []) whys[b.why] = (whys[b.why] || 0) + 1;
+      card.appendChild(mk('div', 'who', `${when(m.at)} · ${CH_NAME[m.ch] || m.ch}${m.to ? ' → ' + m.to : ''} · ${m.name || '(이름 없음)'} · ID ${m.id || '-'}${x.autoHidden ? ' · 자동 숨김됨' : ''}`));
+      card.appendChild(mk('div', 'q', m.text || ''));
+      card.appendChild(mk('div', 'done', `신고 ${(x.by || []).length}명: ` + Object.entries(whys).map(([k, n]) => `${WHY_NAME[k] || k} ${n}`).join(' · ') + ' — ' + (x.by || []).map((b) => b.name || b.id).join(', ')));
+      if (!open && x.doneAt) card.appendChild(mk('div', 'done', '처리 ' + when(x.doneAt) + (x.note ? ' · ' + x.note : '')));
+      const btns = chatActs(card, m.id, x.autoHidden ? '' : x.mid, () => loadChat());
+      if (open) {
+        const ok = mk('button', 'primary', '처리 완료');
+        ok.addEventListener('click', async () => {
+          try { await call('adminChat', { op: 'resolve', rid: x.rid }); loadChat(); } catch (e) { uhMsg('실패: ' + errText(e), true); }
+        });
+        btns.prepend(ok);
+      }
+      return card;
+    }
+    function drawChatLog() {
+      const box = $('chatLog');
+      box.innerHTML = '';
+      const list = ((chatState.log || {})[$('chatCh').value] || []).slice().reverse();
+      if (list.length === 0) { box.textContent = '없습니다'; return; }
+      for (const m of list) {
+        const card = mk('div', 'ask');
+        card.appendChild(mk('div', 'who', `${when(m.at)} · ${m.name || '(이름 없음)'} · ID ${m.id || '-'} · ${m.lg || ''}${m.masked ? ' · 욕설 가림' : ''}${m.hidden ? ' · 숨김' : ''}`));
+        card.appendChild(mk('div', 'q', m.text || ''));
+        chatActs(card, m.id, m.hidden ? '' : m.mid, () => loadChat());
+        box.appendChild(card);
+      }
+    }
+    async function loadChat() {
+      $('chatReports').textContent = '불러오는 중…';
+      try {
+        const [rep, bans, conf, log] = await Promise.all([call('adminChat', { op: 'reports' }), call('adminChat', { op: 'bans' }), call('adminChat', { op: 'conf' }), call('adminChat', { op: 'log' })]);
+        chatState = { on: conf.on, log: log.log };
+        $('chatOn').textContent = conf.on ? '켜짐' : '꺼짐';
+        $('chatOn').classList.toggle('on', conf.on);
+        $('chatToggle').textContent = conf.on ? '끄기' : '켜기';
+        $('chatOpenN').textContent = rep.open.length > 0 ? `(${rep.open.length})` : '';
+        const box = $('chatReports');
+        box.innerHTML = '';
+        if (rep.open.length === 0) box.textContent = '없습니다';
+        for (const x of rep.open.slice().reverse()) box.appendChild(reportCard(x, true));
+        const done = $('chatDone');
+        done.innerHTML = '';
+        for (const x of rep.done.slice().reverse()) done.appendChild(reportCard(x, false));
+        const bb = $('chatBans');
+        bb.innerHTML = '';
+        if (bans.list.length === 0) bb.textContent = '없습니다';
+        for (const b of bans.list) {
+          const row = mk('div', 'ask');
+          row.appendChild(mk('div', 'who', `ID ${b.pid} · ${b.until > 8e15 ? '영구' : when(b.until) + ' 까지'}`));
+          const un = mk('button', '', '정지 풀기');
+          un.addEventListener('click', async () => {
+            if (!confirm(`${b.pid} 의 채팅 정지를 풀까요?`)) return;
+            try { await call('adminChat', { op: 'ban', pid: b.pid, days: 0 }); loadChat(); } catch (e) { uhMsg('실패: ' + errText(e), true); }
+          });
+          row.appendChild(un);
+          bb.appendChild(row);
+        }
+        drawChatLog();
+      } catch (e) { $('chatReports').textContent = ''; uhMsg('채팅 서버 정보를 불러오지 못했습니다: ' + errText(e), true); }
+    }
+    $('chatReload').addEventListener('click', () => loadChat());
+    $('chatCh').addEventListener('change', () => drawChatLog());
+    $('chatToggle').addEventListener('click', async () => {
+      const on = !chatState.on;
+      if (!confirm(on ? '자유 채팅을 켤까요? 새 버전 앱에 입력칸이 바로 나타납니다.' : '자유 채팅을 끌까요? 입력칸이 사라지고 매크로 채팅만 남습니다.')) return;
+      try { await call('adminChat', { op: 'conf', on }); loadChat(); } catch (e) { uhMsg('실패: ' + errText(e), true); }
+    });
     $('askOnlyOpen').addEventListener('change', () => loadAsks());
 
     function fillFaq(f) {
