@@ -375,6 +375,15 @@
               <label>이름 바꾸기권 <input id="mRename" type="number" min="0" value="0" /></label>
               <label>기한(일) <input id="mDays" type="number" min="1" max="365" value="30" /></label>
             </div>
+            <div class="row"><span class="hint">재련 재료(2026-12-08)</span>
+              <label>기계 파편 <input id="mMat_frag" type="number" min="0" value="0" style="width:80px" /></label>
+              <label>강철 비늘 <input id="mMat_scale" type="number" min="0" value="0" style="width:80px" /></label>
+              <label>금속 촉수 <input id="mMat_tentacle" type="number" min="0" value="0" style="width:80px" /></label>
+              <label>코어 조각 <input id="mMat_core" type="number" min="0" value="0" style="width:80px" /></label>
+              <label>합금판 <input id="mMat_alloy" type="number" min="0" value="0" style="width:80px" /></label>
+              <label>코어 강철판 <input id="mMat_steel2" type="number" min="0" value="0" style="width:80px" /></label>
+              <label>심연 합금 <input id="mMat_steel3" type="number" min="0" value="0" style="width:80px" /></label>
+            </div>
             <details class="pick"><summary>부품 넣기 <span class="hint" id="mPartsSum"></span></summary><div class="pickgrid" id="mParts"></div></details>
             <details class="pick"><summary>스킨 넣기 <span class="hint" id="mSkinsSum"></span></summary><div class="pickgrid" id="mSkins"></div></details>
             <p class="hint">부품·스킨이 든 우편은 옛 버전 앱(1.0.9 이전)에는 보이지 않고, 업데이트하면 받을 수 있습니다.</p>
@@ -1565,12 +1574,20 @@
       $('mSkinsSum').textContent = m ? `${m}개 선택` : '';
     }
     // 선물 내용을 사람이 읽는 글로(확인창·보낸 우편 목록)
+    // 재련 재료(2026-12-08): 우편 items 칸 { 키: 개수 } 로 간다(앱은 지갑 mats 칸에 더한다)
+    const REFINE_MATS = { frag: '기계 파편', scale: '강철 비늘', tentacle: '금속 촉수', core: '코어 조각', alloy: '합금판', steel2: '코어 강철판', steel3: '심연 합금' };
+    function pickedMats() {
+      const o = {};
+      for (const k of Object.keys(REFINE_MATS)) { const n = Math.floor(Number($('mMat_' + k).value) || 0); if (n > 0) o[k] = n; }
+      return o;
+    }
     function rewardText(r) {
       const out = Object.entries(REWARD_NAMES).filter(([k]) => (r[k] ?? 0) > 0).map(([k, n]) => `${n} ${r[k]}`);
       for (const [k, v] of Object.entries(r.parts ?? {})) if (v > 0) out.push(`${PART_NAMES[k] ?? k} 부품 ${v}`);
       for (const k of r.skins ?? []) out.push(`${SKIN_NAMES[k] ?? k} 스킨`);
       if (r.perk) out.push(r.perk.life ? '프리미엄 패스 평생' : `프리미엄 패스 ${r.perk.days}일`);
       if (r.items?.rename) out.push(`이름 바꾸기권 ${r.items.rename}장`);
+      for (const [k, n] of Object.entries(REFINE_MATS)) if (r.items?.[k] > 0) out.push(`${n} ${r.items[k]}`);
       return out.join(', ');
     }
     // 보낸 사람(형 요청 2026-10-25): 고르거나 직접 입력. 마지막 선택은 이 브라우저에 기억한다. 실제로 보낸 계정은 서버가 따로 남긴다
@@ -1649,7 +1666,7 @@
       if (!title || !body.trim()) return uhMsg('제목과 내용을 넣어 주세요', true);
       const perkSel = $('mPerk').value, perkDays = Number($('mPerkDays').value) || 0, renameN = Number($('mRename').value) || 0;
       // 프리미엄 패스권(2026-11-26, 앱 OTA 받은 폰만 보인다): 평생 또는 n일. 프리미엄은 모든 광고를 건너뛴다
-      const reward = { diamond: Number($('mDia').value) || 0, coin: Number($('mCoin').value) || 0, steel: Number($('mSteel').value) || 0, energy: Number($('mEnergy').value) || 0, parts: pickedParts(), skins: pickedSkins(), ...(perkSel === 'life' ? { perk: { life: true } } : perkSel === 'days' && perkDays > 0 ? { perk: { days: perkDays } } : {}), ...(renameN > 0 ? { items: { rename: renameN } } : {}) };
+      const reward = { diamond: Number($('mDia').value) || 0, coin: Number($('mCoin').value) || 0, steel: Number($('mSteel').value) || 0, energy: Number($('mEnergy').value) || 0, parts: pickedParts(), skins: pickedSkins(), ...(perkSel === 'life' ? { perk: { life: true } } : perkSel === 'days' && perkDays > 0 ? { perk: { days: perkDays } } : {}), ...(renameN > 0 || Object.keys(pickedMats()).length > 0 ? { items: { ...(renameN > 0 ? { rename: renameN } : {}), ...pickedMats() } } : {}) };
       const to = $('mTo').value.trim();
       const what = rewardText(reward) || '선물 없음';
       const from = fromValue();
@@ -1672,7 +1689,7 @@
       }
       const toText = target ? `플레이어 ${target.name || '(이름 없음)'} (ID ${target.pid || '-'})` : '모든 플레이어';
       if (!confirm(`${toText}에게 보냅니다.\n보낸 사람: ${from || '운영팀'}\n선물: ${what}\n보낼까요?`)) return;
-      try { const x = await call('adminMail', { action: 'send', title, body, reward, from, i18n: i18nOf('m'), days: Number($('mDays').value) || 30, ...(target ? { uid: target.uid } : {}) }); uhMsg('보냈습니다' + (x.to ? ' (한 명)' : ' (전체)')); clearI18n('m'); setMTarget(null); $('mTo').value = ''; $('mTitle').value = ''; $('mBody').value = ''; document.querySelectorAll('#mParts input').forEach((i) => (i.value = 0)); document.querySelectorAll('#mSkins input').forEach((i) => (i.checked = false)); $('mPerk').value = ''; $('mRename').value = 0; pickSummary(); loadMails(); } catch (e) { uhMsg('실패: ' + errText(e), true); }
+      try { const x = await call('adminMail', { action: 'send', title, body, reward, from, i18n: i18nOf('m'), days: Number($('mDays').value) || 30, ...(target ? { uid: target.uid } : {}) }); uhMsg('보냈습니다' + (x.to ? ' (한 명)' : ' (전체)')); clearI18n('m'); setMTarget(null); $('mTo').value = ''; $('mTitle').value = ''; $('mBody').value = ''; document.querySelectorAll('#mParts input').forEach((i) => (i.value = 0)); document.querySelectorAll('#mSkins input').forEach((i) => (i.checked = false)); $('mPerk').value = ''; $('mRename').value = 0; for (const k of Object.keys(REFINE_MATS)) $('mMat_' + k).value = 0; pickSummary(); loadMails(); } catch (e) { uhMsg('실패: ' + errText(e), true); }
     });
 
     // ── 열기·닫기 ──
