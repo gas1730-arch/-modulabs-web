@@ -271,7 +271,7 @@
       </div>
       <div class="pane hidden" id="pane-flow">
         <div class="cols">
-          <div><h3>광고(어디서 · 끝까지 / 중간에 닫음) · 2026-11-29부터</h3><div class="tablewrap"><table id="adTable"></table></div></div>
+          <div><h3>광고(어디서 · 실제로 본 광고 / 패스권 건너뜀 따로) · 2026-11-29부터</h3><div class="tablewrap"><table id="adTable"></table></div></div>
           <div><h3>처음 흐름 · 기타</h3><div class="tablewrap"><table id="flowTable"></table></div></div>
           <div><h3>많이 쓴 무기(판 수)</h3><div class="tablewrap"><table id="weaponTable"></table></div></div>
         </div>
@@ -965,13 +965,19 @@
       const ad = sumKeys(r.days.filter((d) => d.day >= AD_COUNT_FROM), 'ad_');
       const places = {};
       for (const [k, v] of Object.entries(ad)) {
-        const m = k.match(/^ad_(.+)_(ok|no)$/);
+        // 형 요청 2026-12-09: 프리미엄 패스권으로 건너뛴 것(skip)은 실제 광고가 아니라 따로 센다(서버 adminBackfillAdSkip 으로 지난 기록도 나눔)
+        const m = k.match(/^ad_(.+)_(ok|no|skip)$/);
         if (!m) continue;
-        places[m[1]] = places[m[1]] ?? { ok: 0, no: 0 };
+        places[m[1]] = places[m[1]] ?? { ok: 0, no: 0, skip: 0 };
         places[m[1]][m[2]] += v;
       }
       const NAME = { patrol: '순찰 2배', patrol_quick: '빠른 순찰', energy: '에너지 충전', deal: '특가 무료', double: '결과 2배', coin: '코인 무료', arena: '경기장 추가 판', repair: '긴급 수리', reroll: '카드 다시 뽑기', speed: '배속', etc: '기타' };
-      table('adTable', ['어디서', '끝까지', '중간에 닫음', '완료율'], Object.entries(places).sort((a, b) => b[1].ok - a[1].ok).map(([k, v]) => [NAME[k] ?? k, v.ok, v.no, pct(v.ok, v.ok + v.no)]));
+      const rows = Object.entries(places).sort((a, b) => b[1].ok - a[1].ok);
+      const sum = (f) => rows.reduce((a, [, v]) => a + v[f], 0);
+      table('adTable', ['어디서', '실제로 끝까지 봄', '중간에 닫음', '완료율', '패스권으로 건너뜀'], [
+        ...rows.map(([k, v]) => [NAME[k] ?? k, v.ok, v.no, pct(v.ok, v.ok + v.no), v.skip]),
+        ['합계', sum('ok'), sum('no'), pct(sum('ok'), sum('ok') + sum('no')), sum('skip')],
+      ]);
       const t = (k) => r.days.reduce((a, d) => a + (d[k] ?? 0), 0);
       const tut = sumKeys(r.days, 'tut_');
       table('flowTable', ['항목', '수'], [
