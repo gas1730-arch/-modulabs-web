@@ -983,6 +983,7 @@
       table('flowTable', ['항목', '수'], [
         ['오프닝 끝까지 봄', t('intro_done')], ['오프닝 건너뜀', t('intro_skip')], ['튜토리얼 \'앞으로 보지 않기\'', t('tut_skip')],
         ['에너지가 모자라 시작 못 함', t('energy_block')], ['프리미엄 패스권으로 광고 건너뜀', t('ad_skip')],
+        ['설정 「개발자의 다른 게임(오이밭)」 누름', t('xpromo')],
         ...Object.entries(tut).filter(([k]) => k !== 'tut_skip').sort((a, b) => b[1] - a[1]).map(([k, v]) => ['튜토리얼 ' + k.slice(4), v]),
       ]);
       const w = sumKeys(r.days, 'weapon_');
