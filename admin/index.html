@@ -469,8 +469,10 @@
       </div>
       <div class="tabs" id="cuTabs">
         <button data-tab="overview" class="on">개요</button>
+        <button data-tab="installs">설치</button>
         <button data-tab="stages">스테이지</button>
         <button data-tab="ads">광고</button>
+        <button data-tab="flow">흐름</button>
         <button data-tab="sales">매출</button>
         <button data-tab="raw">원본 기록</button>
         <button data-tab="player">플레이어</button>
@@ -493,6 +495,11 @@
         <h3>날짜별</h3>
         <div class="tablewrap"><table id="cuDayTable"></table></div>
       </div>
+      <div class="pane hidden" id="cupane-installs">
+        <p class="hint">설치일별 새 설치와 그날 설치한 사람이 1·7·30일 뒤에 다시 들어온 비율. 게임한 사람 = 판을 한 번이라도 한 사람(2026-12-11 서버부터 세고, 그 전 기록은 원본에서 한 번 소급). 재방문 칸은 그 날짜가 지나야 채웁니다.</p>
+        <div class="kpis" id="cuInstKpis"></div>
+        <div class="tablewrap"><table id="cuInstTable"></table></div>
+      </div>
       <div class="pane hidden" id="cupane-stages">
         <p class="hint">실패율이 높은 스테이지가 난이도 조정 후보입니다(주황 줄 = 5판 이상 도전했고 실패율 60% 이상). 나가기 = 웨이브를 시작한 뒤 중간에 그만둔 판. 평균 별은 클리어한 판만. 줄을 누르면 도전한 사람이 나옵니다.</p>
         <div class="tablewrap"><table id="cuStageTable" class="clickable"></table></div>
@@ -506,6 +513,14 @@
         <div class="cols">
           <div><h3>광고(어디서 · 끝까지 / 중간에 닫음) · 2026-11-29부터</h3><div class="tablewrap"><table id="cuAdTable"></table></div></div>
           <div><h3>그날 처음 접속했을 때 보유 재화(1인 평균)</h3><div class="tablewrap"><table id="cuWalletTable"></table></div></div>
+        </div>
+      </div>
+      <div class="pane hidden" id="cupane-flow">
+        <p class="hint">2026-12-11 앱 업데이트(OTA)를 받은 폰부터 셉니다. 오프닝 = 처음 켤 때 나오는 그림 이야기. 하트 부족 = 하트가 0이라 전투를 시작하지 못한 횟수. 무기 = 판이 끝날 때 깔려 있던 무기(한 판에 같은 무기는 1번).</p>
+        <div class="kpis" id="cuFlowKpis"></div>
+        <div class="cols">
+          <div><h3>무기별 사용 판 수</h3><div class="tablewrap"><table id="cuWeaponTable"></table></div></div>
+          <div><h3>날짜별</h3><div class="tablewrap"><table id="cuFlowDayTable"></table></div></div>
         </div>
       </div>
       <div class="pane hidden" id="cupane-sales">
@@ -1796,6 +1811,8 @@
     // 광고 자리(앱 src/utils/adUnits.ts 의 AdPlacement)
     const CU_AD = { revive: '부활', speedBoost: '2배속 충전', resultDouble: '결과 보상 2배', patrolBoost: '순찰 즉시 채우기', lifeRefill: '하트 충전' };
     const CU_RES = { clear: '클리어', fail: '실패', quit: '나가기' };
+    // 무기(앱 src/types/defense.ts 의 WeaponId · 한글 이름은 src/i18n/locales/ko.ts)
+    const CU_WEAPON = { cucumber_turret: '오이포탑', pumpkin_cannon: '호박포', pepper_launcher: '고추탄 발사기', doenjang_wall: '된장방벽', market_drone: '장터드론', lightning_charm: '번개부적', garlic_bomb: '마늘폭죽', water_cannon: '수돗물포', mining_pick: '곡괭이' };
 
     // ── 탭 ──
     let cuTab = 'overview';
@@ -1805,7 +1822,7 @@
       saveSpot('cu/' + t);
       document.querySelectorAll('#cuTabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
       document.querySelectorAll('#cu .pane').forEach((p) => p.classList.toggle('hidden', p.id !== 'cupane-' + t));
-      $('cuRange').classList.toggle('hidden', !['overview', 'stages', 'ads', 'sales'].includes(t));
+      $('cuRange').classList.toggle('hidden', !['overview', 'installs', 'stages', 'ads', 'flow', 'sales'].includes(t));
       cuMsg('');
       if (t === 'player' && cuPRows.length === 0) cuLoadPlayers();
     }
@@ -1828,7 +1845,8 @@
         const r = await cuCall('adminStats', { from: $('cuFrom').value, to: $('cuTo').value });
         // 이용 기록 칸은 서버를 새로 올린 뒤부터 온다(그 전 서버는 매출 칸만 준다)
         r.days = r.days ?? []; r.stages = r.stages ?? []; r.purchases = r.purchases ?? [];
-        cuDrawOverview(r); cuDrawStages(r); cuDrawAds(r); cuDrawSales(r);
+        cuDrawOverview(r); cuDrawStages(r); cuDrawAds(r); cuDrawFlow(r); cuDrawSales(r);
+        cuLoadInstalls();
         const warn = [];
         if (r.truncated) warn.push('기록이 너무 많아 일부만 계산했습니다(기간을 줄이세요)');
         if (r.unknownProducts > 0) warn.push(`상품표에 없는 상품 ${r.unknownProducts}건이 섞여 있습니다(금액 0으로 계산됨 — 서버 가격표를 고쳐야 합니다)`);
@@ -1872,6 +1890,62 @@
         ret(d, 1), ret(d, 7),
         g(d, 'runs'), g(d, 'runs_clear'), g(d, 'runs_fail'), g(d, 'runs_quit'), sales[d]?.revenue ? won(sales[d].revenue) : '',
       ]));
+    }
+    // ── 설치 탭(2026-12-11, 언더 해치 설치 탭과 같은 칸): 설치일별 새 설치·안드/아이폰·게임한 사람/아직·누적·1·7·30일 뒤 재방문 ──
+    async function cuLoadInstalls() {
+      $('cuInstKpis').innerHTML = '';
+      try {
+        cuDrawInstalls(await cuCall('adminInstalls', { from: $('cuFrom').value, to: $('cuTo').value }));
+      } catch (e) {
+        if (cuTab === 'installs') cuMsg('설치 집계를 불러오지 못했습니다: ' + cuErr(e), true);
+      }
+    }
+    function cuDrawInstalls(r) {
+      const byDay = Object.fromEntries(r.days.map((d) => [d.day, d]));
+      const g = (d, k) => (byDay[d]?.[k] ?? 0);
+      // 설치가 처음 있는 날부터 보인다(그 전 빈 날은 평균만 깎는다)
+      const first = r.days.map((d) => d.day).sort()[0];
+      const asc = [];
+      if (first) for (let d = first > r.from ? first : r.from; d <= r.to; d = addDays(d, 1)) asc.push(d);
+      let cum = r.before;
+      const cumOf = {};
+      for (const d of asc) { cum += g(d, 'n'); cumOf[d] = cum; }
+      const tot = (k) => asc.reduce((a, d) => a + g(d, k), 0);
+      const n = tot('n'), played = tot('played');
+      // 재방문율: 1일(7·30일) 뒤가 이미 지난 설치일만 센다
+      const retOf = (k) => {
+        const done = asc.filter((d) => addDays(d, k) < kstToday());
+        return pct(done.reduce((a, d) => a + g(d, 'ret' + k), 0), done.reduce((a, d) => a + g(d, 'n'), 0));
+      };
+      kpis('cuInstKpis', [
+        ['기간 새 설치', n.toLocaleString('ko-KR'), `하루 평균 ${fmt(n / Math.max(1, asc.length))}`],
+        ['안드로이드 · 아이폰', `${tot('android').toLocaleString('ko-KR')} · ${tot('ios').toLocaleString('ko-KR')}`, tot('other') ? `기타 ${tot('other')}` : ''],
+        ['게임한 사람', played.toLocaleString('ko-KR'), `새 설치의 ${pct(played, n)}`],
+        ['아직 게임 안 함', tot('notyet').toLocaleString('ko-KR'), '나중에 하면 줄어듭니다'],
+        ['지금까지 누적', cum.toLocaleString('ko-KR'), `기간 앞 ${r.before.toLocaleString('ko-KR')}`],
+        ['1일 뒤 재방문', retOf(1), `7일 뒤 ${retOf(7)} · 30일 뒤 ${retOf(30)}`],
+      ]);
+      const ret = (d, k) => (g(d, 'n') && addDays(d, k) < kstToday() ? `${pct(g(d, 'ret' + k), g(d, 'n'))} (${g(d, 'ret' + k)})` : '');
+      table('cuInstTable', ['설치일', '새 설치', 'Android', 'iOS', '게임함', '아직', '누적', '1일 뒤', '7일 뒤', '30일 뒤'], [...asc].reverse().map((d) => [
+        d, g(d, 'n'), g(d, 'android'), g(d, 'ios'), g(d, 'played'), g(d, 'notyet'), cumOf[d], ret(d, 1), ret(d, 7), ret(d, 30),
+      ]));
+    }
+    // ── 흐름 탭(2026-12-11): 오프닝 끝까지/건너뜀 · 하트 부족으로 시작 못 함 · 무기별 사용 판 수 ──
+    function cuDrawFlow(r) {
+      const days = [...r.days].sort((a, b) => (a.day < b.day ? 1 : -1));
+      const tot = (k) => r.days.reduce((a, d) => a + (d[k] ?? 0), 0);
+      const done = tot('intro_done'), skip = tot('intro_skip'), runs = tot('runs');
+      kpis('cuFlowKpis', [
+        ['오프닝 끝까지 봄', done.toLocaleString('ko-KR'), `건너뜀 ${skip.toLocaleString('ko-KR')} · 끝까지 ${pct(done, done + skip)}`],
+        ['하트 부족으로 시작 못 함', tot('energy_block').toLocaleString('ko-KR'), `판 ${runs.toLocaleString('ko-KR')}번 대비 ${pct(tot('energy_block'), runs)}`],
+      ]);
+      const w = sumKeys(r.days, 'weapon_');
+      const wRuns = Object.values(w).length ? runs : 0;
+      table('cuWeaponTable', ['무기', '사용 판', '판 대비'], Object.entries(w).sort((a, b) => b[1] - a[1]).map(([k, v]) => {
+        const id = k.slice('weapon_'.length);
+        return [CU_WEAPON[id] ?? id, v, pct(v, wRuns)];
+      }));
+      table('cuFlowDayTable', ['날짜', '오프닝 끝까지', '건너뜀', '하트 부족'], days.filter((d) => d.intro_done || d.intro_skip || d.energy_block).map((d) => [d.day, d.intro_done ?? 0, d.intro_skip ?? 0, d.energy_block ?? 0]));
     }
     // 스테이지 번호 '3-2' → 정렬용 숫자
     const cuStageOrder = (st) => { const [w, n] = st.split('-').map(Number); return w * 100 + n; };
@@ -2040,7 +2114,11 @@
         const m = Math.floor((Date.now() - t) / 60000);
         return m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${Math.floor(m / 1440)}일 전`;
       };
-      table('cuPlayerList', ['플레이어 번호', '폰', '버전', '설치일', '마지막 접속', '추정 결제'], cuPRows.map((x) => [x.uid, x.os || '-', x.v || '-', x.inst || '-', ago(x.last), x.krw ? won(x.krw) : '']));
+      // 언더 해치 플레이어 목록과 같은 칸(2026-12-11): 첫 접속·총 게임 시간·재방문 일수·결제 건수
+      const hm = (sec) => (!sec ? '' : sec < 3600 ? `${Math.round(sec / 60)}분` : `${fmt(sec / 3600)}시간`);
+      table('cuPlayerList', ['플레이어 번호', '폰', '버전', '설치일', '첫 접속', '마지막 접속', '게임 시간', '재방문', '결제', '추정 결제'], cuPRows.map((x) => [
+        x.uid, x.os || '-', x.v || '-', x.inst || '-', x.first ? kstTime(x.first).slice(0, 10) : '-', ago(x.last), hm(x.playSec), x.rdays ? `${x.rdays}일` : '', x.buys ? `${x.buys}건` : '', x.krw ? won(x.krw) : '',
+      ]));
       [...$('cuPlayerList').querySelectorAll('tr')].slice(1).forEach((tr, i) => {
         if (!cuPRows[i]) return;
         tr.addEventListener('click', () => cuFindPlayer(cuPRows[i].uid));
