@@ -141,6 +141,21 @@
     .ask .q { white-space: pre-wrap; word-break: break-word; line-height: 1.5; font-size: 14px; }
     .ask .done { font-size: 12px; color: var(--muted); }
     .ask .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    /* 상태 배지(형 요청 2026-12-12): 상태를 색 알약으로 */
+    .pill { display: inline-block; margin-left: 6px; padding: 1px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 18px; vertical-align: 1px; }
+    .pill.wait { background: rgba(255, 180, 84, 0.16); color: var(--warn); border: 1px solid rgba(255, 180, 84, 0.5); }
+    .pill.ok { background: rgba(199, 248, 104, 0.12); color: var(--lime); border: 1px solid rgba(199, 248, 104, 0.45); }
+    .pill.gray { background: rgba(255, 255, 255, 0.06); color: var(--text-2); border: 1px solid var(--border-strong); }
+    /* 토스트(형 요청 2026-12-12): 처리 결과를 오른쪽 아래에 잠깐 띄운다 */
+    #toastBox { position: fixed; right: 18px; bottom: 18px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
+    .toast { background: var(--surface); color: var(--text); border: 1px solid var(--cyan); border-left-width: 4px; border-radius: 10px; padding: 10px 14px; font-size: 13px; max-width: min(420px, 80vw); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); opacity: 0; transform: translateY(8px); transition: opacity 0.2s, transform 0.2s; }
+    .toast.bad { border-color: var(--warn); }
+    .toast.show { opacity: 1; transform: none; }
+    /* KPI 칸 앞 기간 비교(형 요청 2026-12-12) */
+    .stat .d { font-size: 11px; font-weight: 700; margin-top: 2px; min-height: 15px; }
+    .stat .d.up { color: var(--lime); }
+    .stat .d.down { color: #ff6b6b; }
+    .stat .d.same { color: var(--muted); }
     .grade { display: inline-block; font-size: 11px; font-weight: 700; border: 1px solid; border-radius: 4px; padding: 0 4px; margin-right: 2px; }
     .pickgrid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
     /* 설치 탭 달력(형 요청 2026-11-23) */
@@ -659,7 +674,21 @@
     const pct = (a, b) => (b > 0 ? Math.round((a / b) * 1000) / 10 + '%' : '-');
     const today = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); // 한국 날짜(자정에 바뀐다, 서버 집계와 같은 기준)
     const addDays = (d, n) => new Date(Date.parse(d) + n * 86400000).toISOString().slice(0, 10);
-    const uhMsg = (t, bad = false) => { $('uhMsg').textContent = t; $('uhMsg').style.color = bad ? 'var(--warn)' : 'var(--text-2)'; };
+    // 토스트: 처리 결과(…했습니다)·실패는 오른쪽 아래에도 3초 띄운다. 불러오기 상태 글(…기준, …명)은 한 줄 글씨에만
+    function toast(t, bad = false) {
+      let box = document.getElementById('toastBox');
+      if (!box) { box = document.createElement('div'); box.id = 'toastBox'; document.body.appendChild(box); }
+      const el = document.createElement('div');
+      el.className = 'toast' + (bad ? ' bad' : '');
+      el.textContent = t;
+      box.appendChild(el);
+      requestAnimationFrame(() => el.classList.add('show'));
+      setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 250); }, bad ? 4500 : 3000);
+    }
+    const uhMsg = (t, bad = false) => {
+      $('uhMsg').textContent = t; $('uhMsg').style.color = bad ? 'var(--warn)' : 'var(--text-2)';
+      if (t && (bad || (/습니다|💰/.test(t) && !t.includes('기준')))) toast(t, bad);
+    };
     const errText = (e) => (e && e.message ? e.message : String(e));
 
     // 표 그리기(글자는 전부 textContent 로: 플레이어 이름 등이 화면을 망가뜨리지 않게)
@@ -709,13 +738,14 @@
     function kpis(id, pairs) {
       const el = $(id);
       el.innerHTML = '';
-      for (const [k, v, sub] of pairs) {
+      for (const [k, v, sub, d] of pairs) {
         const box = document.createElement('div');
         box.className = 'stat';
         box.innerHTML = '<div class="v"></div><div class="k"></div><div class="s"></div>';
         box.querySelector('.v').textContent = v;
         box.querySelector('.k').textContent = k;
         box.querySelector('.s').textContent = sub || '';
+        if (d) { const e = document.createElement('div'); e.className = 'd ' + d.cls; e.textContent = d.text; box.appendChild(e); } // 앞 기간 비교(없으면 안 붙임)
         el.appendChild(box);
       }
     }
@@ -761,6 +791,7 @@
       try {
         last = await call('adminStats', { from: $('uhFrom').value, to: $('uhTo').value });
         drawOverview(last); drawStages(last); drawFlow(last); drawSales(last);
+        loadPrevKpi(last.from, last.to); // 앞 기간 비교는 뒤에서 따로(늦어도 화면은 먼저 뜬다)
         const empty = last.days.length === 0 && last.stages.length === 0 && last.purchases.length === 0;
         uhMsg(`${last.from} ~ ${last.to} · ${new Date().toLocaleTimeString('ko-KR')} 기준` + (empty ? ' · 이 기간에 받은 기록이 없습니다(기록은 앱 1.0.9부터, 폰에서 게임을 켜거나 내릴 때 보냅니다)' : ''));
       } catch (e) {
@@ -898,7 +929,36 @@
       for (const d of days) for (const [k, v] of Object.entries(d)) if (k.startsWith(pre) && typeof v === 'number') out[k] = (out[k] ?? 0) + v;
       return out;
     };
-    function drawOverview(r) {
+    // ── KPI 앞 기간 비교(형 요청 2026-12-12): 같은 길이의 바로 앞 기간과 비교해 ▲▼ 를 붙인다. 재방문율은 %p(포인트) 차이 ──
+    let ovCur = null, ovKpi = () => {}, prevSeq = 0;
+    function kDelta(cur, prev, rate) {
+      if (cur == null || prev == null) return { cls: 'same', text: '앞 기간 기록 없음' };
+      if (rate) {
+        const p = Math.round((cur - prev) * 1000) / 10;
+        return p === 0 ? { cls: 'same', text: '앞 기간과 같음' } : { cls: p > 0 ? 'up' : 'down', text: `${p > 0 ? '▲' : '▼'} ${Math.abs(p)}%p 앞 기간보다` };
+      }
+      if (prev === 0) return cur > 0 ? { cls: 'up', text: '▲ 새로 생김 (앞 기간 0)' } : { cls: 'same', text: '앞 기간과 같음' };
+      const p = Math.round(((cur - prev) / prev) * 1000) / 10;
+      return p === 0 ? { cls: 'same', text: '앞 기간과 같음' } : { cls: p > 0 ? 'up' : 'down', text: `${p > 0 ? '▲' : '▼'} ${Math.abs(p)}% 앞 기간보다` };
+    }
+    // 앞 기간 숫자: 개요와 같은 계산(drawOverview)을 앞 기간 자료로 한 번 더 돌려 ovCur 만 꺼낸다(표·칸은 다시 그리지 않음)
+    async function loadPrevKpi(from, to) {
+      const seq = ++prevSeq;
+      const n = Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1;
+      const pTo = addDays(from, -1), pFrom = addDays(from, -n);
+      try {
+        const pr = await call('adminStats', { from: pFrom, to: pTo });
+        if (seq !== prevSeq) return; // 그 사이에 다른 기간을 불러왔다
+        const keepCur = ovCur, keepKpi = ovKpi;
+        drawOverviewNums(pr); // 같은 틱 안에서 바로 지금 기간 칸으로 다시 그려서 화면엔 안 보인다
+        const prev = ovCur;
+        if (!pr.days.length && !pr.purchases.some((p) => !p.test)) { ovCur = keepCur; ovKpi = keepKpi; ovKpi(null); return; } // 앞 기간에 기록이 없으면 비교를 안 붙인다(지금 기간 칸으로 다시 그림)
+        ovCur = keepCur; ovKpi = keepKpi;
+        ovKpi(prev);
+      } catch {}
+    }
+    function drawOverview(r) { drawOverviewNums(r); drawOverviewTable(r); }
+    function drawOverviewNums(r) {
       const byDay = Object.fromEntries(r.days.map((d) => [d.day, d]));
       const sales = {};
       for (const p of r.purchases) if (!p.test) sales[p.day] = (sales[p.day] ?? 0) + p.krw;
@@ -914,14 +974,28 @@
       const r1 = done1.reduce((a, d) => a + g(d, 'ret1'), 0), n1 = done1.reduce((a, d) => a + g(d, 'new_users'), 0);
       const r7 = done7.reduce((a, d) => a + g(d, 'ret7'), 0), n7 = done7.reduce((a, d) => a + g(d, 'new_users'), 0);
       const revenue = Object.values(sales).reduce((a, b) => a + b, 0);
-      kpis('kpis', [
-        ['매출(시험 결제 제외)', won(revenue), `${r.purchases.filter((p) => !p.test).length}건`],
-        ['하루 평균 접속자', fmt(dau / Math.max(1, list.length)), `연인원 ${dau.toLocaleString('ko-KR')}`],
-        ['1인 하루 평균 접속', dau > 0 ? fmt(ses / dau) + '번' : '-', `총 접속 ${ses.toLocaleString('ko-KR')}`],
-        ['접속 1번 평균', ses > 0 ? fmt(sec / ses / 60) + '분' : '-', `하루 총 ${fmt(sec / 3600 / Math.max(1, list.length))}시간`],
-        ['새 설치', nu.toLocaleString('ko-KR'), ''],
-        ['1일 뒤 재방문', pct(r1, n1), `7일 뒤 ${pct(r7, n7)}`],
-      ]);
+      ovCur = { revenue, dau: list.length ? dau / list.length : null, perUser: dau > 0 ? ses / dau : null, perSes: ses > 0 ? sec / ses / 60 : null, nu, ret1: n1 > 0 ? r1 / n1 : null };
+      ovKpi = (prev) => {
+        const D = (key, rate) => (prev ? kDelta(ovCur[key], prev[key], rate) : undefined);
+        kpis('kpis', [
+          ['매출(시험 결제 제외)', won(revenue), `${r.purchases.filter((p) => !p.test).length}건`, D('revenue')],
+          ['하루 평균 접속자', fmt(dau / Math.max(1, list.length)), `연인원 ${dau.toLocaleString('ko-KR')}`, D('dau')],
+          ['1인 하루 평균 접속', dau > 0 ? fmt(ses / dau) + '번' : '-', `총 접속 ${ses.toLocaleString('ko-KR')}`, D('perUser')],
+          ['접속 1번 평균', ses > 0 ? fmt(sec / ses / 60) + '분' : '-', `하루 총 ${fmt(sec / 3600 / Math.max(1, list.length))}시간`, D('perSes')],
+          ['새 설치', nu.toLocaleString('ko-KR'), '', D('nu')],
+          ['1일 뒤 재방문', pct(r1, n1), `7일 뒤 ${pct(r7, n7)}`, D('ret1', true)],
+        ]);
+      };
+      ovKpi(null);
+    }
+    function drawOverviewTable(r) {
+      const byDay = Object.fromEntries(r.days.map((d) => [d.day, d]));
+      const sales = {};
+      for (const p of r.purchases) if (!p.test) sales[p.day] = (sales[p.day] ?? 0) + p.krw;
+      const list = [];
+      const first = [...r.days.map((d) => d.day), ...r.purchases.map((p) => p.day)].sort()[0];
+      if (first) for (let d = r.to; d >= (first > r.from ? first : r.from); d = addDays(d, -1)) list.push(d);
+      const g = (d, k) => (byDay[d]?.[k] ?? 0);
       const maxDau = Math.max(1, ...list.map((d) => g(d, 'dau')));
       // 재방문 칸은 그 날짜가 지나야 채운다(아직 안 온 날을 0%로 보이지 않게)
       const ret = (d, n) => (g(d, 'new_users') && addDays(d, n) < today() ? pct(g(d, 'ret' + n), g(d, 'new_users')) : '');
@@ -1275,7 +1349,8 @@
         if (r.list.length === 0) { box.textContent = '없습니다'; return; }
         for (const x of r.list) {
           const card = mk('div', 'ask' + (x.status !== 'done' ? ' open' : ''));
-          card.appendChild(mk('div', 'who', `${new Date(x.at).toLocaleString('ko-KR')} · ${x.name || '(이름 없음)'} · ID ${x.pid || '-'} · ${x.ver || '-'} · ${x.os || '-'} · ${LANG_NAME[x.lang] || x.lang || '-'}${x.status === 'done' ? ' · 답변 완료' : ' · 답 대기'}`));
+          card.appendChild(mk('div', 'who', `${new Date(x.at).toLocaleString('ko-KR')} · ${x.name || '(이름 없음)'} · ID ${x.pid || '-'} · ${x.ver || '-'} · ${x.os || '-'} · ${LANG_NAME[x.lang] || x.lang || '-'}`));
+          card.lastChild.appendChild(mk('span', 'pill ' + (x.status === 'done' ? 'ok' : 'wait'), x.status === 'done' ? '답변 완료' : '답 대기'));
           card.appendChild(mk('div', 'q', x.body || ''));
           if (x.replyAt) card.appendChild(mk('div', 'done', `답 단 시각 ${new Date(x.replyAt).toLocaleString('ko-KR')}${x.replyBy ? ' (' + x.replyBy + ')' : ''}`));
           const ta = mk('textarea');
@@ -1345,7 +1420,9 @@
       const m = x.msg || {};
       const whys = {};
       for (const b of x.by || []) whys[b.why] = (whys[b.why] || 0) + 1;
-      card.appendChild(mk('div', 'who', `${when(m.at)} · ${CH_NAME[m.ch] || m.ch}${m.to ? ' → ' + m.to : ''} · ${m.name || '(이름 없음)'} · ID ${m.id || '-'}${x.autoHidden ? ' · 자동 숨김됨' : ''}`));
+      card.appendChild(mk('div', 'who', `${when(m.at)} · ${CH_NAME[m.ch] || m.ch}${m.to ? ' → ' + m.to : ''} · ${m.name || '(이름 없음)'} · ID ${m.id || '-'}`));
+      card.lastChild.appendChild(mk('span', 'pill ' + (open ? 'wait' : 'ok'), open ? '처리 전' : '처리 완료'));
+      if (x.autoHidden) card.lastChild.appendChild(mk('span', 'pill gray', '자동 숨김됨'));
       card.appendChild(mk('div', 'q', m.text || ''));
       card.appendChild(mk('div', 'done', `신고 ${(x.by || []).length}명: ` + Object.entries(whys).map(([k, n]) => `${WHY_NAME[k] || k} ${n}`).join(' · ') + ' — ' + (x.by || []).map((b) => b.name || b.id).join(', ')));
       if (!open && x.doneAt) card.appendChild(mk('div', 'done', '처리 ' + when(x.doneAt) + (x.note ? ' · ' + x.note : '')));
