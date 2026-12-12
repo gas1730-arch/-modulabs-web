@@ -1050,6 +1050,8 @@
     // 광고 표는 이 날부터 센다(형 결정 2026-11-29: 애드몹 정지가 풀려 실제 광고를 다시 켜고, 실패하면 테스트 광고로 대신하는 장치를 넣은 날).
     // 그 전 기록은 서버에 그대로 남아 있다(표에서만 뺀다). 언더 해치·오이밭 같이 쓴다
     const AD_COUNT_FROM = '2026-11-29';
+    // 광고 자리 이름(광고·흐름 탭과 플레이어 상세 공용, 2026-12-13)
+    const AD_NAME = { patrol: '순찰 2배', patrol_quick: '빠른 순찰', energy: '에너지 충전', deal: '특가 무료', double: '결과 2배', coin: '코인 무료', arena: '경기장 추가 판', repair: '긴급 수리', reroll: '카드 다시 뽑기', speed: '배속', etc: '기타' };
     function drawFlow(r) {
       const ad = sumKeys(r.days.filter((d) => d.day >= AD_COUNT_FROM), 'ad_');
       const places = {};
@@ -1060,7 +1062,7 @@
         places[m[1]] = places[m[1]] ?? { ok: 0, no: 0, skip: 0 };
         places[m[1]][m[2]] += v;
       }
-      const NAME = { patrol: '순찰 2배', patrol_quick: '빠른 순찰', energy: '에너지 충전', deal: '특가 무료', double: '결과 2배', coin: '코인 무료', arena: '경기장 추가 판', repair: '긴급 수리', reroll: '카드 다시 뽑기', speed: '배속', etc: '기타' };
+      const NAME = AD_NAME;
       const rows = Object.entries(places).sort((a, b) => b[1].ok - a[1].ok);
       const sum = (f) => rows.reduce((a, [, v]) => a + v[f], 0);
       table('adTable', ['어디서', '실제로 끝까지 봄', '중간에 닫음', '완료율', '패스권으로 건너뜀'], [
@@ -1156,6 +1158,21 @@
         dl.className = 'kv';
         for (const [k, v] of lines) { const tr = document.createElement('tr'); const a = document.createElement('th'); a.textContent = k; const b = document.createElement('td'); b.textContent = String(v); tr.append(a, b); dl.appendChild(tr); }
         box.appendChild(dl);
+        // 광고 자리별(형 요청 2026-12-13): 이 사람이 게임 안 어느 광고를 몇 번 봤는지. 광고 화면 안의 클릭은 애드몹이 사람별로 안 알려 줘서 없다
+        if (r.ads) {
+          const adRows = Object.entries(r.ads.by ?? {}).sort((a, b) => b[1].ok + b[1].no + b[1].skip - (a[1].ok + a[1].no + a[1].skip));
+          const asum = (f) => adRows.reduce((a, [, v]) => a + v[f], 0);
+          const adT = document.createElement('table');
+          box.appendChild(adT);
+          table(adT, ['광고(자리별, 처음부터)', '끝까지 봄', '중간에 닫음', '패스권 건너뜀'], adRows.length
+            ? [...adRows.map(([k, v]) => [AD_NAME[k] ?? k, v.ok, v.no, v.skip]), ['합계', asum('ok'), asum('no'), asum('skip')]]
+            : [['광고 기록 없음', '', '', '']]);
+          if ((r.ads.days ?? []).length > 0) {
+            const adD = document.createElement('table');
+            box.appendChild(adD);
+            table(adD, ['광고(최근 날짜)', '끝까지 봄', '중간에 닫음', '패스권 건너뜀'], r.ads.days.map((d) => [d.day, d.ok, d.no, d.skip]));
+          }
+        }
         const buys = document.createElement('table');
         box.appendChild(buys);
         table(buys, ['시각', '상품', '금액', '시험'], r.purchases.sort((a, b) => b.time - a.time).map((p) => [new Date(p.time).toLocaleString('ko-KR'), p.storeId, won(p.krw), p.test ? '시험' : '']));
