@@ -1078,7 +1078,8 @@
         ...Object.entries(tut).filter(([k]) => k !== 'tut_skip').sort((a, b) => b[1] - a[1]).map(([k, v]) => ['튜토리얼 ' + k.slice(4), v]),
       ]);
       const w = sumKeys(r.days, 'weapon_');
-      table('weaponTable', ['무기', '판 수'], Object.entries(w).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k.slice(7), v]));
+      const WEAPON_KO = { gun: '딥 캐논', pierce: '관통 작살', torpedo: '어뢰', eel_coil: '전기 충격포', water_cannon: '수압 캐논', sonar: '소나', bubble: '기포 포획기', mine: '기뢰', acid: '산성 먹물', lure: '미끼', drone: '드론', cryo: '냉각포' }; // 게임 글자(src/text/lang/ko.ts)와 같은 이름(2026-12-14)
+      table('weaponTable', ['무기', '판 수'], Object.entries(w).sort((a, b) => b[1] - a[1]).map(([k, v]) => [WEAPON_KO[k.slice(7)] ?? k.slice(7), v]));
     }
     function drawSales(r) {
       const real = r.purchases.filter((p) => !p.test);
