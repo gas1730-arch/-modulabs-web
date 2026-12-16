@@ -287,6 +287,8 @@
       <div class="pane hidden" id="pane-flow">
         <div class="cols">
           <div><h3>광고(어디서 · 실제로 본 광고 / 패스권 건너뜀 따로) · 2026-11-29부터</h3><div class="tablewrap"><table id="adTable"></table></div></div>
+          <div><h3>상점 흐름 · 화면(하루에 본 사람 수의 합)과 프리미엄 체험</h3><div class="tablewrap"><table id="shopSeeTable"></table></div></div>
+          <div><h3>상점 흐름 · 상품(누른 횟수, 시험 계정 포함)</h3><div class="tablewrap"><table id="shopItemTable"></table></div></div>
           <div><h3>처음 흐름 · 기타</h3><div class="tablewrap"><table id="flowTable"></table></div></div>
           <div><h3>많이 쓴 무기(판 수)</h3><div class="tablewrap"><table id="weaponTable"></table></div></div>
         </div>
@@ -1070,6 +1072,21 @@
         ['합계', sum('ok'), sum('no'), pct(sum('ok'), sum('ok') + sum('no')), sum('skip')],
       ]);
       const t = (k) => r.days.reduce((a, d) => a + (d[k] ?? 0), 0);
+      // 상점 흐름(형 결정 2026-12-16): 앱 src/stats/shopTrack.ts → 서버 shop_{단계}_{화면·상품}, 체험은 trial_{단계}
+      const shop = sumKeys(r.days, 'shop_');
+      const SEE_NAME = { shop: '상점', deal: '특가', perk: '패스권(프리미엄)', pass: '전장·지옥 패스', monthly: '특혜', skin: '스킨 상점', research: '연구 보급', first: '첫 충전 선물', beginner: '초보자 패키지', other: '기타' };
+      table('shopSeeTable', ['화면', '수'], [
+        ...Object.entries(shop).filter(([k]) => k.startsWith('shop_see_')).sort((a, b) => b[1] - a[1]).map(([k, v]) => [SEE_NAME[k.slice(9)] ?? k.slice(9), v]),
+        ['체험 권유 창', t('trial_offer')], ['체험 시작', t('trial_start')], ['체험 끝 창(구매 권유)', t('trial_end')],
+      ]);
+      const items = {};
+      for (const [k, v] of Object.entries(shop)) {
+        const m = k.match(/^shop_(ask|go|ok|cancel|fail|nostart)_(.+)$/);
+        if (!m) continue;
+        items[m[2]] = items[m[2]] ?? { ask: 0, go: 0, ok: 0, cancel: 0, fail: 0, nostart: 0 };
+        items[m[2]][m[1]] += v;
+      }
+      table('shopItemTable', ['상품', '가격 버튼', '결제 창', '결제 완료', '취소', '오류', '결제 창 못 띄움'], Object.entries(items).sort((a, b) => b[1].ask - a[1].ask).map(([k, v]) => [k, v.ask, v.go, v.ok, v.cancel, v.fail, v.nostart]));
       const tut = sumKeys(r.days, 'tut_');
       table('flowTable', ['항목', '수'], [
         ['오프닝 끝까지 봄', t('intro_done')], ['오프닝 건너뜀', t('intro_skip')], ['튜토리얼 \'앞으로 보지 않기\'', t('tut_skip')],
