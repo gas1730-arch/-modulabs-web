@@ -1176,6 +1176,14 @@
         dl.className = 'kv';
         for (const [k, v] of lines) { const tr = document.createElement('tr'); const a = document.createElement('th'); a.textContent = k; const b = document.createElement('td'); b.textContent = String(v); tr.append(a, b); dl.appendChild(tr); }
         box.appendChild(dl);
+        // 접속별 머문 시간(형 요청 2026-12-20): 최근 20번. 게임 화면이 떠 있던 시간만 센다(15초 단위)
+        if (r.sessions && r.sessions.n > 0) {
+          const dur = (s) => (s < 60 ? '1분 미만' : s < 3600 ? `${Math.floor(s / 60)}분` : `${Math.floor(s / 3600)}시간 ${Math.floor((s % 3600) / 60)}분`);
+          const seT = document.createElement('table');
+          box.appendChild(seT);
+          table(seT, [`접속한 때(최근 20 · 모두 ${r.sessions.n}번)`, `머문 시간(오늘 ${r.sessions.todaySec > 0 ? dur(r.sessions.todaySec) : '없음'} · 한 번 평균 ${dur(r.sessions.avgSec)})`, '끝낸 판'],
+            r.sessions.list.map((x) => [kstTime(x.t), x.st === 'live' ? `● 접속 중 · ${dur(x.sec)}째` : x.st === 'lost' ? `약 ${dur(x.sec)} (끝 신호 없음)` : dur(x.sec), x.runs > 0 ? `${x.runs}판` : '']));
+        }
         // 광고 자리별(형 요청 2026-12-13): 이 사람이 게임 안 어느 광고를 몇 번 봤는지. 광고 화면 안의 클릭은 애드몹이 사람별로 안 알려 줘서 없다
         if (r.ads) {
           const adRows = Object.entries(r.ads.by ?? {}).sort((a, b) => b[1].ok + b[1].no + b[1].skip - (a[1].ok + a[1].no + a[1].skip));
