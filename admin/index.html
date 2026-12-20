@@ -316,7 +316,7 @@
           <button id="pAll">전체 목록</button>
           <button id="pNew">신규 가입</button>
           <input type="date" id="pNewFrom" /> ~ <input type="date" id="pNewTo" />
-          <span class="hint">전체 목록은 최근 접속 순, 신규 가입은 고른 기간에 처음 설치한 사람(설치일 최신 순). 같은 내 ID는 한 줄로 묶고 '계정' 칸에 개수를 적습니다. 줄을 누르면 아래에 자세히 나옵니다(1.0.9부터 게임한 사람)</span>
+          <span class="hint">전체 목록은 최근 접속 순, 신규 가입은 고른 기간에 처음 설치한 사람(설치일 최신 순). 같은 내 ID는 한 줄로 묶고 '계정' 칸에 개수를 적습니다. 줄을 누르면 아래에 자세히 나옵니다(1.0.9부터 게임한 사람). 오늘 플레이 = 오늘(한국 시간 자정부터) 한 시간과 들어온 횟수, 마지막 접속 때 = 가장 최근에 들어와서 한 시간('째' = 지금 하는 중, '약' = 나간 신호가 없어 어림)</span>
         </div>
         <h3><span id="pTotal"></span><span id="pRet" style="color: var(--cyan); margin-left: 16px;"></span></h3>
         <div class="tablewrap"><table id="playerList" class="clickable"></table></div>
@@ -1282,10 +1282,12 @@
         const m = Math.floor((Number(sec) || 0) / 60);
         return m <= 0 ? '' : m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간 ${m % 60}분`;
       };
+      // 오늘 플레이(오늘 한국 날짜 합·접속 횟수)와 마지막 접속 때(가장 최근 한 번 들어와서 한 시간), 형 요청 2026-12-21
+      const onceT = (sec) => playT(sec) || '1분 미만';
       // 표 정렬(형 요청 2026-12-04): 제목을 누르면 그 기준으로 pRows 순서를 바꿔 다시 그린다(아래 줄 누르기·상세가 pRows[i] 를 그대로 쓴다)
-      const pKeys = [(x) => x.name || '', (x) => x.pid || '', (x) => x.os || '', (x) => verKey(x.v), (x) => x.inst || '', (x) => (x.arenaOnly ? 0 : x.last || 0), (x) => Number(x.playSec) || 0, (x) => x.krw || 0, (x) => x.accounts || 0];
+      const pKeys = [(x) => x.name || '', (x) => x.pid || '', (x) => x.os || '', (x) => verKey(x.v), (x) => x.inst || '', (x) => (x.arenaOnly ? 0 : x.last || 0), (x) => x.todaySec || 0, (x) => x.lastSec || 0, (x) => Number(x.playSec) || 0, (x) => x.krw || 0, (x) => x.accounts || 0];
       pRows = sortRows('playerList', pRows, pKeys);
-      table('playerList', ['닉네임', '내 ID', '폰', '버전', '설치일', '마지막 접속', '게임 시간', '결제', '계정', ''], pRows.map((x) => [(x.name || '-') + (x.empty ? ' · 기록 없음' : x.stage ? ` · ${x.stage}스테이지` + (x.hell ? ` · 지옥 ${x.hell}` : '') : ''), x.pid || '-', x.os || '-', x.v || '-', x.inst || '-', x.arenaOnly ? '(이용 기록 없음)' : ago(x.last), playT(x.playSec), x.krw ? won(x.krw) : '', x.accounts > 1 ? `${x.accounts}개` : '', '']));
+      table('playerList', ['닉네임', '내 ID', '폰', '버전', '설치일', '마지막 접속', '오늘 플레이', '마지막 접속 때', '게임 시간(전체)', '결제', '계정', ''], pRows.map((x) => [(x.name || '-') + (x.empty ? ' · 기록 없음' : x.stage ? ` · ${x.stage}스테이지` + (x.hell ? ` · 지옥 ${x.hell}` : '') : ''), x.pid || '-', x.os || '-', x.v || '-', x.inst || '-', x.arenaOnly ? '(이용 기록 없음)' : ago(x.last), x.todayN > 0 ? `${onceT(x.todaySec)} (${x.todayN}번)` : '', x.lastT ? (x.lastSt === 'lost' ? '약 ' : '') + onceT(x.lastSec) + (x.lastSt === 'live' ? '째' : '') : '', playT(x.playSec), x.krw ? won(x.krw) : '', x.accounts > 1 ? `${x.accounts}개` : '', '']));
       sortHeads('playerList', pKeys, drawPlayers);
       [...$('playerList').querySelectorAll('tr')].slice(1).forEach((tr, i) => {
         if (!pRows[i]) return;
@@ -1310,7 +1312,7 @@
           const dr = document.createElement('tr');
           dr.className = 'pdetail';
           const td = document.createElement('td');
-          td.colSpan = 10;
+          td.colSpan = 12;
           const inner = document.createElement('div');
           td.appendChild(inner);
           dr.appendChild(td);
