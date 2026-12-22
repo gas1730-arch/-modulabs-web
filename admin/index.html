@@ -38,7 +38,7 @@
       min-height: 100vh;
     }
 
-    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+    .wrap { max-width: none; margin: 0 auto; padding: 0 24px; } /* 화면 끝까지(형 요청 2026-12-22) */
 
     header {
       border-bottom: 1px solid var(--border);
@@ -129,6 +129,12 @@
     button.danger { border-color: var(--warn); color: var(--warn); }
     table.clickable tr:not(:first-child) { cursor: pointer; }
     table.clickable tr:not(:first-child):hover td { background: var(--bg-2); }
+    /* 언더 해치 플레이어 표: 옆으로 밀어도 닉네임 칸은 왼쪽에 남는다(펼친 상세 줄은 빼고) */
+    #playerList > tr:not(.pdetail) > :first-child { position: sticky; left: 0; z-index: 1; background: var(--bg); box-shadow: 1px 0 0 var(--border); }
+    #playerList > tr:first-child > th:first-child { background: var(--bg-2); }
+    #playerList > tr:not(.pdetail):not(:first-child):hover > td:first-child { background: var(--bg-2); }
+    #playerList > tr:not(.pdetail) > td.empty:first-child { position: static; }
+    @media (max-width: 700px) { .wrap { padding: 0 12px; } #playerList > tr:not(.pdetail) > :first-child { max-width: 45vw; overflow: hidden; text-overflow: ellipsis; } }
     .langbox { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; font-size: 13px; }
     details.pick { border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
     details.pick summary { cursor: pointer; font-size: 13px; color: var(--text-2); }
