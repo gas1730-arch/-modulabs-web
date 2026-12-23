@@ -7,26 +7,29 @@
   <meta name="robots" content="noindex, nofollow, noarchive" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet" />
 
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #0A0A15;
-      --bg-2: #12121F;
-      --surface: #191927;
+      color-scheme: dark; /* 날짜 칸 달력 아이콘·스크롤바도 어두운 바탕용으로 */
+      --bg: #0C1420;
+      --bg-2: #111C2B;
+      --surface: #17263A;
       --border: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.16);
-      --text: #F5F5F7;
-      --text-2: #B8B8C8;
-      --muted: #6E6E82;
-      --cyan: #06E3D4;
+      --text: #F3F6F8;
+      --text-2: #A9B8C9;
+      --muted: #8295AB;
+      --cyan: #33C1B5; /* 홈페이지와 같은 로고 청록 */
+      --mark: #1FA398; /* 그래프 막대·선 */
       --violet: #7C5CFF;
-      --lime: #C7F868;
+      --lime: #8BD154;
       --warn: #FFB454;
-      --font-display: 'Space Grotesk', system-ui, sans-serif;
-      --font-body: 'Noto Sans KR', system-ui, sans-serif;
+      --font-display: Pretendard, 'Noto Sans KR', system-ui, sans-serif;
+      --font-body: Pretendard, 'Noto Sans KR', system-ui, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, monospace;
     }
 
@@ -60,7 +63,7 @@
 
     main { padding: 28px 0 60px; }
     /* 아래 여유(형 요청 2026-11-23): main 의 아래 여백이 .wrap 의 padding 에 덮여 0 이었다. 모든 페이지 맨 아래에 여유를 둔다(위·옆은 그대로) */
-    main.wrap { padding-bottom: 120px; }
+    main.wrap { padding-top: 20px; padding-bottom: 120px; }
     h1 { font-family: var(--font-display); font-size: 24px; margin-bottom: 4px; }
     .sub { color: var(--text-2); font-size: 14px; margin-bottom: 24px; }
 
@@ -84,6 +87,9 @@
     .stat { background: var(--bg-2); border-radius: 8px; padding: 10px; }
     .stat .v { font-family: var(--font-display); font-size: 20px; font-weight: 700; }
     .stat .k { font-size: 11px; color: var(--muted); }
+    /* 첫 화면 오늘 숫자(2026-12-23): 접속자·새 설치는 나란히, 매출은 금액이 길어 한 줄 다 쓴다 */
+    #appGrid .stat:nth-child(3) { grid-column: 1 / -1; }
+    #appGrid .stat .k { font-size: 12px; color: var(--text-2); }
     .hidden { display: none !important; }
 
     /* 언더 해치 대시보드 */
@@ -106,7 +112,7 @@
     .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
     .stat .s { font-size: 11px; color: var(--text-2); }
     .tablewrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
-    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
     th, td { padding: 6px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; vertical-align: top; }
     th { color: var(--muted); font-weight: 500; background: var(--bg-2); }
     td.pre { white-space: pre; font-family: var(--font-mono); font-size: 11px; color: var(--text-2); }
@@ -150,7 +156,7 @@
     /* 상태 배지(형 요청 2026-12-12): 상태를 색 알약으로 */
     .pill { display: inline-block; margin-left: 6px; padding: 1px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 18px; vertical-align: 1px; }
     .pill.wait { background: rgba(255, 180, 84, 0.16); color: var(--warn); border: 1px solid rgba(255, 180, 84, 0.5); }
-    .pill.ok { background: rgba(199, 248, 104, 0.12); color: var(--lime); border: 1px solid rgba(199, 248, 104, 0.45); }
+    .pill.ok { background: rgba(139, 209, 84, 0.12); color: var(--lime); border: 1px solid rgba(139, 209, 84, 0.45); }
     .pill.gray { background: rgba(255, 255, 255, 0.06); color: var(--text-2); border: 1px solid var(--border-strong); }
     /* 토스트(형 요청 2026-12-12): 처리 결과를 오른쪽 아래에 잠깐 띄운다 */
     #toastBox { position: fixed; right: 18px; bottom: 18px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
@@ -162,6 +168,53 @@
     .stat .d.up { color: var(--lime); }
     .stat .d.down { color: #ff6b6b; }
     .stat .d.same { color: var(--muted); }
+    /* 게임 개요 탭: 큰 숫자 4칸(누르면 아래 그래프가 바뀜) + 작은 숫자 + 날짜별 그래프(2026-12-23) */
+    .kpibig { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .kpibig .stat { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; cursor: pointer; }
+    .kpibig .stat:hover { border-color: var(--border-strong); }
+    .kpibig .stat.on { border-color: var(--cyan); }
+    .kpibig .stat:focus-visible, .ovseg button:focus-visible, .ovchart svg:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+    .kpibig .stat .k { order: -1; font-size: 13px; color: var(--text-2); }
+    .kpibig .stat .v { font-size: 32px; line-height: 1.3; }
+    .kpibig .stat .s, .kpibig .stat .d { font-size: 12px; }
+    .kpibig .stat .s { order: 1; }
+    .kpisub { display: flex; flex-wrap: wrap; gap: 6px 32px; margin: 12px 2px 0; }
+    .kpisub .stat { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; background: none; padding: 0; }
+    .kpisub .stat .k { order: -1; font-size: 13px; color: var(--text-2); }
+    .kpisub .stat .v { font-size: 16px; }
+    .kpisub .stat .s, .kpisub .stat .d { font-size: 12px; margin: 0; min-height: 0; }
+    .ovbox { margin-top: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 16px 18px 12px; }
+    .ovhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 10px; }
+    .ovseg { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ovseg button { background: none; padding: 6px 12px; font-size: 13px; }
+    .ovseg button.on { border-color: var(--cyan); color: var(--cyan); }
+    .ovkey { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--text-2); }
+    .ovkey span::before { content: ''; display: inline-block; width: 14px; height: 0; margin-right: 6px; vertical-align: 4px; border-top: 2px solid var(--mark); }
+    .ovkey .col::before { width: 10px; height: 10px; border: 0; border-radius: 2px; background: var(--mark); vertical-align: -1px; }
+    .ovkey .prev::before { border-top-color: var(--muted); }
+    /* 표 숫자 옆 얇은 막대(cellBars, 2026-12-23): --w = 막대 길이 %, --n = 숫자 자리 폭 */
+    td.barcell { position: relative; min-width: calc(var(--n) + 110px); }
+    td.barcell::after { content: ''; position: absolute; left: calc(var(--n) + 10px); top: 50%; height: 8px; margin-top: -4px; width: calc((100% - var(--n) - 20px) * var(--w) / 100); min-width: 2px; border-radius: 0 4px 4px 0; background: var(--mark); }
+    td.barcell.zero::after { display: none; }
+    td.barcell.few::after { opacity: 0.4; }
+    tr.bad td.barcell::after { background: var(--warn); }
+    /* 폰: 스테이지 표는 칸이 많아 숫자 옆 막대가 화면 밖으로 잘린다 → 칸 사이를 좁히고 막대를 숫자 밑에 둔다 */
+    @media (max-width: 600px) {
+      #stageTable th, #stageTable td, #cuStageTable th, #cuStageTable td { padding-left: 6px; padding-right: 6px; }
+      #stageTable td.barcell, #cuStageTable td.barcell { min-width: 76px; padding-bottom: 14px; }
+      #stageTable td.barcell::after, #cuStageTable td.barcell::after { left: 6px; top: auto; bottom: 5px; height: 6px; margin: 0; width: calc((100% - 12px) * var(--w) / 100); }
+    }
+    p.hint + .tablewrap { margin-top: 10px; }
+    p.hint + .kpis { margin-top: 10px; }
+    #dayTable td:nth-child(3), #cuDayTable td:nth-child(3), #cuSaleDayTable td:nth-child(3) { color: var(--mark); }
+    .ovchart { position: relative; }
+    .ovchart svg { display: block; width: 100%; touch-action: pan-y; border-radius: 6px; }
+    .ovchart text { fill: var(--muted); font: 12px var(--font-body); font-variant-numeric: tabular-nums; }
+    .ovchart .none { padding: 60px 0; text-align: center; color: var(--muted); font-size: 13px; }
+    .ovtip { position: absolute; top: 4px; pointer-events: none; background: var(--bg); border: 1px solid var(--border-strong); border-radius: 8px; padding: 8px 12px; font-size: 12px; color: var(--text-2); white-space: nowrap; line-height: 1.6; }
+    .ovtip b { font-size: 16px; color: var(--text); }
+    @media (max-width: 900px) { .kpibig { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 480px) { .kpibig .stat { padding: 12px; } .kpibig .stat .v { font-size: 24px; } .ovbox { padding: 12px 10px 8px; } }
     .grade { display: inline-block; font-size: 11px; font-weight: 700; border: 1px solid; border-radius: 4px; padding: 0 4px; margin-right: 2px; }
     .pickgrid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
     /* 설치 탭 달력(형 요청 2026-11-23) */
@@ -263,7 +316,20 @@
       </div>
 
       <div class="pane" id="pane-overview">
-        <div class="kpis" id="kpis"></div>
+        <div class="kpis kpibig" id="kpis"></div>
+        <div class="kpisub" id="kpisSub"></div>
+        <div class="ovbox">
+          <div class="ovhead">
+            <div class="ovseg" id="ovSeg" role="group" aria-label="그래프로 볼 숫자">
+              <button type="button" data-m="sales">매출</button>
+              <button type="button" data-m="dau">접속자</button>
+              <button type="button" data-m="nu">새 설치</button>
+              <button type="button" data-m="ret1">1일 뒤 재방문</button>
+            </div>
+            <div class="ovkey" id="ovKey"></div>
+          </div>
+          <div class="ovchart" id="ovChart"></div>
+        </div>
         <h3>날짜별</h3>
         <div class="tablewrap"><table id="dayTable"></table></div>
       </div>
@@ -282,7 +348,7 @@
         <div class="cal" id="instCal"></div>
       </div>
       <div class="pane hidden" id="pane-stages">
-        <p class="hint">스테이지 = 그 모드의 몇 스테이지(7 = 7스테이지). 실패율이 높은 스테이지가 난이도 조정 후보입니다(주황 줄 = 5판 이상 도전했고 실패율 60% 이상). 나가기는 중간에 그만둔 판.</p>
+        <p class="hint">스테이지 = 그 모드의 몇 스테이지(7 = 7스테이지). 실패율이 높은 스테이지가 난이도 조정 후보입니다(주황 줄 = 5판 이상 도전했고 실패율 60% 이상, 흐린 막대 = 5판 미만이라 아직 믿기 어려움). 나가기는 중간에 그만둔 판.</p>
         <div class="tablewrap"><table id="stageTable" class="clickable"></table></div>
         <div id="stageWho" class="hidden">
           <h3 id="stageWhoTitle"></h3>
@@ -526,7 +592,20 @@
 
       <div class="pane" id="cupane-overview">
         <p class="hint">이용 기록(접속자·플레이 시간·판 수)은 앱이 기록을 보내도록 고친 업데이트를 받은 폰부터 나옵니다. 매출은 그 전부터 서버가 셌습니다.</p>
-        <div class="kpis" id="cuKpis"></div>
+        <div class="kpis kpibig" id="cuKpis"></div>
+        <div class="kpisub" id="cuKpisSub"></div>
+        <div class="ovbox">
+          <div class="ovhead">
+            <div class="ovseg" id="cuOvSeg" role="group" aria-label="그래프로 볼 숫자">
+              <button type="button" data-m="sales">추정 매출</button>
+              <button type="button" data-m="dau">접속자</button>
+              <button type="button" data-m="nu">새 설치</button>
+              <button type="button" data-m="ret1">1일 뒤 재방문</button>
+            </div>
+            <div class="ovkey" id="cuOvKey"></div>
+          </div>
+          <div class="ovchart" id="cuOvChart"></div>
+        </div>
         <h3>날짜별</h3>
         <div class="tablewrap"><table id="cuDayTable"></table></div>
       </div>
@@ -536,7 +615,7 @@
         <div class="tablewrap"><table id="cuInstTable"></table></div>
       </div>
       <div class="pane hidden" id="cupane-stages">
-        <p class="hint">실패율이 높은 스테이지가 난이도 조정 후보입니다(주황 줄 = 5판 이상 도전했고 실패율 60% 이상). 나가기 = 웨이브를 시작한 뒤 중간에 그만둔 판. 평균 별은 클리어한 판만. 줄을 누르면 도전한 사람이 나옵니다.</p>
+        <p class="hint">실패율이 높은 스테이지가 난이도 조정 후보입니다(주황 줄 = 5판 이상 도전했고 실패율 60% 이상, 흐린 막대 = 5판 미만이라 아직 믿기 어려움). 나가기 = 웨이브를 시작한 뒤 중간에 그만둔 판. 평균 별은 클리어한 판만. 줄을 누르면 도전한 사람이 나옵니다.</p>
         <div class="tablewrap"><table id="cuStageTable" class="clickable"></table></div>
         <div id="cuStageWho" class="hidden">
           <h3 id="cuStageWhoTitle"></h3>
@@ -640,7 +719,7 @@
           <div class="desc"></div>
           ${badge}
           <div class="stats" id="stats-${app.id}"></div>
-          <div class="desc" style="margin:10px 0 0;font-size:12px;color:var(--muted)"></div>`;
+          <div class="desc" id="note-${app.id}" style="margin:10px 0 0;font-size:12px;color:var(--muted)"></div>`;
         card.querySelector('h2').textContent = app.name;
         card.querySelector('.desc').textContent = app.desc;
         card.lastElementChild.textContent = app.connected ? '' : app.note;
@@ -656,19 +735,56 @@
       }
     }
 
-    // 앱을 연결할 때 여기에 읽기 코드를 추가한다. 예) 수호대: Firestore 'battles' 컬렉션을 읽어 클리어율 계산.
-    async function loadStats(_user) {
-      // 지금은 연결된 앱이 없어 할 일이 없다.
+    // ── 첫 화면 오늘 숫자(2026-12-23) ── 게임마다 adminStats 를 어제~오늘 이틀치로 한 번 부른다. 오늘은 아직 안 끝난 날이라 어제와 비교 화살표는 붙이지 않고 숫자만 적는다
+    // 첫 화면이 보일 때만 부르고, 게임 화면에서 돌아왔을 때는 1분이 지났거나 못 받은 게임만 다시 부른다
+    const homeAt = {}; // 게임별 마지막으로 받은 시각
+    async function loadStats() {
+      await Promise.all([
+        loadToday('cucumber', '추정 매출', async (from, to) => {
+          const r = await cuCall('adminStats', { from, to });
+          return { days: r.days ?? [], sales: Object.fromEntries((r.perDay ?? []).map((d) => [d.day, d.revenue])) };
+        }, cuErr),
+        loadToday('underhatch', '매출', async (from, to) => {
+          if (uhAuth.authStateReady) await uhAuth.authStateReady().catch(() => {}); // 새로 고친 직후엔 로그인 상태를 되살리는 중
+          if (!uhAuth.currentUser) return null;
+          const r = await call('adminStats', { from, to });
+          const sales = {};
+          for (const p of r.purchases) if (!p.test) sales[p.day] = (sales[p.day] ?? 0) + p.krw;
+          return { days: r.days, sales };
+        }, errText),
+      ]);
+    }
+    async function loadToday(appId, salesName, read, errOf) {
+      if (Date.now() - (homeAt[appId] ?? 0) < 60000) return;
+      const note = (t, bad = false) => { const el = $('note-' + appId); el.textContent = t; el.style.color = bad ? 'var(--warn)' : 'var(--muted)'; };
+      const t = today(), y = addDays(t, -1);
+      note('오늘 숫자를 불러오는 중…');
+      try {
+        const r = await read(y, t);
+        if (!r) { setStats(appId, []); note('로그인 필요: 대시보드 열기를 눌러 언더 해치에 로그인하면 오늘 숫자가 나옵니다'); return; }
+        const g = (d, k) => (r.days.find((x) => x.day === d)?.[k] ?? 0).toLocaleString('ko-KR');
+        setStats(appId, [
+          ['오늘 접속자', g(t, 'dau'), `어제 ${g(y, 'dau')}`],
+          ['오늘 새 설치', g(t, 'new_users'), `어제 ${g(y, 'new_users')}`],
+          ['오늘 ' + salesName, won(r.sales[t] ?? 0), `어제 ${won(r.sales[y] ?? 0)}`],
+        ]);
+        note(`${new Date().toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })} 기준 · 어제는 하루 전체`);
+        homeAt[appId] = Date.now();
+      } catch (e) {
+        setStats(appId, []); // 옛 숫자를 오늘 숫자처럼 남겨 두지 않는다
+        note('오늘 숫자를 불러오지 못했습니다: ' + errOf(e), true);
+      }
     }
 
     function setStats(appId, pairs) {
       const el = $('stats-' + appId);
       if (!el) return;
       el.innerHTML = '';
-      for (const [k, v] of pairs) {
+      for (const [k, v, sub] of pairs) {
         const box = document.createElement('div');
         box.className = 'stat';
-        box.innerHTML = '<div class="v"></div><div class="k"></div>';
+        box.innerHTML = '<div class="k"></div><div class="v"></div><div class="s"></div>';
+        box.querySelector('.s').textContent = sub ?? '';
         box.querySelector('.v').textContent = String(v);
         box.querySelector('.k').textContent = k;
         el.appendChild(box);
@@ -725,6 +841,23 @@
         t.appendChild(row);
       });
       if (rows.length === 0) { const row = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = head.length; td.textContent = '기록이 없습니다'; td.className = 'empty'; row.appendChild(td); t.appendChild(row); }
+    }
+    // 표의 한 칸에 얇은 막대를 붙인다(2026-12-23). 칸에 적힌 숫자를 그대로 읽어 길이를 정하므로 글자와 막대가 어긋나지 않는다
+    // max 를 안 주면 그 칸에서 가장 큰 수가 끝까지 찬다. skipLast = 막대를 안 붙일 맨 아래 줄 수(합계 등), few(칸 글자들) 가 참이면 흐리게
+    function cellBars(id, col, { max, skipLast = 0, few } = {}) {
+      const num = (t) => Number(t.replace(/[^0-9.]/g, '')) || 0;
+      let rows = [...$(id).querySelectorAll('tr')].slice(1).filter((tr) => tr.children.length > col);
+      if (skipLast) rows = rows.slice(0, -skipLast);
+      const top = max ?? Math.max(0, ...rows.map((tr) => num(tr.children[col].textContent)));
+      const chars = Math.max(0, ...rows.map((tr) => tr.children[col].textContent.length));
+      for (const tr of rows) {
+        const td = tr.children[col], v = num(td.textContent);
+        td.classList.add('barcell');
+        td.classList.toggle('zero', !(v > 0));
+        td.classList.toggle('few', !!few && few([...tr.children].map((x) => x.textContent)));
+        td.style.setProperty('--w', top > 0 ? Math.min(100, (v / top) * 100) : 0);
+        td.style.setProperty('--n', `${10 + chars * 8}px`);
+      }
     }
     // 표 정렬(형 요청 2026-12-04): 제목 칸을 누르면 그 칸 기준으로 다시 나열. 처음 누르면 큰 순서(▼), 또 누르면 작은 순서(▲)
     // keys[c] = 그 칸의 원래 값(글자로 바꾸기 전 숫자·시각)을 꺼내는 함수. 없는 칸은 정렬하지 않는다
@@ -975,9 +1108,157 @@
         if (!pr.days.length && !pr.purchases.some((p) => !p.test)) { ovCur = keepCur; ovKpi = keepKpi; ovKpi(null); return; } // 앞 기간에 기록이 없으면 비교를 안 붙인다(지금 기간 칸으로 다시 그림)
         ovCur = keepCur; ovKpi = keepKpi;
         ovKpi(prev);
+        uhChart.compare(pr); // 그래프에 앞 기간 선을 덧그린다
       } catch {}
     }
-    function drawOverview(r) { drawOverviewNums(r); drawOverviewTable(r); }
+    function drawOverview(r) { drawOverviewNums(r); drawOverviewTable(r); uhChart.show(r); }
+    // ── 개요 날짜별 그래프(2026-12-23, 언더 해치·오이밭 공용): adminStats 자료로 그린다. 앞 기간 자료가 오면 compare 로 덧그린다 ──
+    const OV_METRICS = {
+      sales: { bar: true, fmt: won, tick: (n) => (n >= 10000 ? '₩' + fmt(n / 10000) + '만' : won(n)) },
+      dau: { fmt: (n) => n.toLocaleString('ko-KR') + '명', tick: (n) => n.toLocaleString('ko-KR') },
+      nu: { bar: true, fmt: (n) => n.toLocaleString('ko-KR') + '명', tick: (n) => n.toLocaleString('ko-KR') },
+      ret1: { rate: true, fmt: (n) => Math.round(n * 1000) / 10 + '%', tick: (n) => Math.round(n * 100) + '%' },
+    };
+    // 하루 값을 꺼내는 함수를 만든다. sales = { 날짜: 금액 }, first = 기록이 처음 있는 날, useFirst = 이용 기록이 처음 있는 날
+    // 기록이 시작되기 전이거나 재방문을 아직 셀 수 없는 날은 null(0 으로 그리지 않는다)
+    function dayValues(r, sales, first, useFirst) {
+      const byDay = Object.fromEntries(r.days.map((d) => [d.day, d]));
+      return { first, at: (m) => (d) => {
+        if (!first || d < first || d < r.from || d > r.to) return null;
+        if (m === 'sales') return sales[d] ?? 0;
+        if (!useFirst || d < useFirst) return null;
+        const x = byDay[d] ?? {};
+        if (m === 'dau') return x.dau ?? 0;
+        if (m === 'nu') return x.new_users ?? 0;
+        return x.new_users && addDays(d, 1) < today() ? (x.ret1 ?? 0) / x.new_users : null;
+      } };
+    }
+    // ids = { seg, kpi, key, chart }(요소 id), read = 서버 자료 → dayValues
+    function dayChart(ids, read) {
+      let data = null, prevData = null, metric = 'sales', width = 0;
+      function setMetric(m) { metric = m; draw(); }
+      function markOn() {
+        $(ids.seg).querySelectorAll('button').forEach((b) => { b.classList.toggle('on', b.dataset.m === metric); b.setAttribute('aria-pressed', b.dataset.m === metric); });
+        [...$(ids.kpi).children].forEach((x) => { x.classList.toggle('on', x.dataset.m === metric); x.setAttribute('aria-pressed', x.dataset.m === metric); });
+      }
+      function bindKpis() {
+        [...$(ids.kpi).children].forEach((x, i) => {
+          x.dataset.m = ['sales', 'dau', 'nu', 'ret1'][i];
+          x.tabIndex = 0;
+          x.setAttribute('role', 'button');
+          x.addEventListener('click', () => setMetric(x.dataset.m));
+          x.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMetric(x.dataset.m); } });
+        });
+        markOn();
+      }
+      $(ids.seg).querySelectorAll('button').forEach((b) => b.addEventListener('click', () => setMetric(b.dataset.m)));
+      new ResizeObserver(() => { if ($(ids.chart).clientWidth !== width) draw(); }).observe($(ids.chart));
+      function draw() {
+        const box = $(ids.chart);
+        markOn();
+        width = box.clientWidth;
+        if (!data || !width) return; // 다른 탭을 보는 중이면 돌아올 때 그린다
+        box.innerHTML = '';
+        const M = OV_METRICS[metric], r = data;
+        const span = Math.round((Date.parse(r.to) - Date.parse(r.from)) / 86400000) + 1;
+        const src = read(r), first = src.first;
+        const days = [];
+        if (first) for (let d = first > r.from ? first : r.from; d <= r.to; d = addDays(d, 1)) days.push(d);
+        const at = src.at(metric), before = prevData ? read(prevData).at(metric) : () => null;
+        const cur = days.map(at), prev = days.map((d) => before(addDays(d, -span)));
+        const hasPrev = prev.some((v) => v !== null);
+        const key = $(ids.key);
+        key.innerHTML = '';
+        const k1 = document.createElement('span'); k1.className = M.bar ? 'col' : ''; k1.textContent = '이번 기간'; key.appendChild(k1);
+        if (hasPrev) { const k2 = document.createElement('span'); k2.className = 'prev'; k2.textContent = `앞 기간(${prevData.from.slice(5)} ~ ${prevData.to.slice(5)})`; key.appendChild(k2); }
+        if (!cur.some((v) => v !== null)) { const n = document.createElement('div'); n.className = 'none'; n.textContent = '이 기간에는 그릴 기록이 없습니다'; box.appendChild(n); return; }
+        // 세로 눈금: 1·2·5 단위로 3~5줄
+        const top = Math.max(...cur, ...prev, M.rate ? 0.1 : 1);
+        const p10 = 10 ** Math.floor(Math.log10(top / 4)), step = Math.max(M.rate ? 0.01 : 1, [1, 2, 5, 10].map((x) => x * p10).find((x) => x * 4.001 >= top));
+        const max = Math.ceil(top / step - 1e-9) * step;
+        const W = width, H = 280, L = 56, R = 12, T = 12, B = 28;
+        const slot = (W - L - R) / days.length;
+        const X = (i) => L + slot * (i + 0.5), Y = (v) => T + (H - T - B) * (1 - v / max);
+        const el = (tag, at2, parent) => { const x = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [a, b] of Object.entries(at2)) x.setAttribute(a, b); parent.appendChild(x); return x; };
+        const label = document.querySelector(`#${ids.seg} button[data-m="${metric}"]`).textContent;
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        for (const [a, b] of Object.entries({ viewBox: `0 0 ${W} ${H}`, height: H, tabindex: 0, role: 'img', 'aria-label': `${label} 날짜별 그래프. 왼쪽·오른쪽 화살표로 날짜를 옮깁니다. 같은 숫자가 아래 표에 있습니다.` })) svg.setAttribute(a, b);
+        box.appendChild(svg);
+        for (let n = 0; n <= Math.round(max / step); n++) {
+          const v = n * step;
+          el('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: n ? 'var(--border)' : 'var(--border-strong)' }, svg);
+          el('text', { x: L - 8, y: Y(v) + 4, 'text-anchor': 'end' }, svg).textContent = M.tick(v);
+        }
+        const every = Math.max(1, Math.ceil(52 / slot));
+        days.forEach((d, i) => { if ((days.length - 1 - i) % every === 0) el('text', { x: X(i), y: H - 8, 'text-anchor': 'middle' }, svg).textContent = `${Number(d.slice(5, 7))}/${Number(d.slice(8))}`; });
+        const hot = el('rect', { y: T, height: H - T - B, width: slot, fill: 'var(--text)', opacity: 0 }, svg);
+        const line = (vals, color, w, from = 0, dash = '') => {
+          let p = '', pen = false;
+          vals.forEach((v, i) => { if (v === null || i < from) { pen = false; return; } p += `${pen ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`; pen = true; });
+          el('path', { d: p, fill: 'none', stroke: color, 'stroke-width': w, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'stroke-dasharray': dash }, svg);
+          vals.forEach((v, i) => { if (v !== null && i >= from && (vals[i - 1] ?? null) === null && (vals[i + 1] ?? null) === null) el('circle', { cx: X(i), cy: Y(v), r: w + 1, fill: color }, svg); }); // 양옆이 빈 날은 점으로
+        };
+        const live = days.at(-1) === today(); // 오늘은 아직 덜 모인 숫자라 흐리게·점선으로
+        if (M.bar) {
+          const bw = Math.min(28, Math.max(1, slot - 2));
+          cur.forEach((v, i) => {
+            if (!v) return;
+            const x = X(i) - bw / 2, y = Y(v), h = Y(0) - y, q = Math.min(4, bw / 2, h);
+            el('path', { d: `M${x} ${y + h}V${y + q}Q${x} ${y} ${x + q} ${y}H${x + bw - q}Q${x + bw} ${y} ${x + bw} ${y + q}V${y + h}Z`, fill: 'var(--mark)', opacity: live && i === days.length - 1 ? 0.55 : 1 }, svg);
+          });
+          if (hasPrev) line(prev, 'var(--muted)', 1.5);
+        } else {
+          if (hasPrev) line(prev, 'var(--muted)', 1.5);
+          const cut = live && !M.rate && cur.length > 1;
+          line(cut ? cur.slice(0, -1) : cur, 'var(--mark)', 2);
+          if (cut) line(cur, 'var(--mark)', 2, cur.length - 2, '2 5');
+        }
+        const dot = el('circle', { r: 5, fill: 'var(--mark)', stroke: 'var(--surface)', 'stroke-width': 2, visibility: 'hidden' }, svg);
+        const tip = document.createElement('div');
+        tip.className = 'ovtip hidden';
+        box.appendChild(tip);
+        let now = -1;
+        const pick = (i) => {
+          now = Math.max(0, Math.min(days.length - 1, i));
+          const d = days[now], v = cur[now], pv = prev[now], x = X(now);
+          hot.setAttribute('x', x - slot / 2); hot.setAttribute('opacity', 0.07);
+          if (!M.bar && v !== null) { dot.setAttribute('cx', x); dot.setAttribute('cy', Y(v)); }
+          dot.setAttribute('visibility', !M.bar && v !== null ? 'visible' : 'hidden');
+          tip.innerHTML = '';
+          const row = (t, tag = 'div') => { const e = document.createElement(tag); e.textContent = t; tip.appendChild(e); };
+          row(`${d} (${'일월화수목금토'[new Date(d + 'T00:00:00Z').getUTCDay()]})${d === today() ? ' · 오늘, 집계 중' : ''}`);
+          row(v !== null ? M.fmt(v) : M.rate ? '아직 셀 수 없음' : '기록 없음', 'b');
+          if (hasPrev) row(`앞 기간 ${addDays(d, -span).slice(5)} · ${pv === null ? '기록 없음' : M.fmt(pv)}`);
+          tip.classList.remove('hidden');
+          const w = tip.offsetWidth;
+          tip.style.left = Math.max(0, x + 14 + w > W ? x - 14 - w : x + 14) + 'px';
+        };
+        const hide = () => { now = -1; hot.setAttribute('opacity', 0); dot.setAttribute('visibility', 'hidden'); tip.classList.add('hidden'); };
+        const move = (e) => pick(Math.floor((e.clientX - svg.getBoundingClientRect().left - L) / slot));
+        svg.addEventListener('pointermove', move);
+        svg.addEventListener('pointerdown', move);
+        svg.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hide(); });
+        svg.addEventListener('blur', hide);
+        svg.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowLeft') pick(now < 0 ? days.length - 1 : now - 1);
+          else if (e.key === 'ArrowRight') pick(now < 0 ? 0 : now + 1);
+          else if (e.key === 'Escape') hide();
+          else return;
+          e.preventDefault();
+        });
+      }
+      return {
+        bindKpis,
+        show(r) { data = r; prevData = null; draw(); },
+        compare(p) { prevData = p; draw(); },
+      };
+    }
+    const uhChart = dayChart({ seg: 'ovSeg', kpi: 'kpis', key: 'ovKey', chart: 'ovChart' }, (r) => {
+      const sales = {};
+      for (const p of r.purchases) if (!p.test) sales[p.day] = (sales[p.day] ?? 0) + p.krw;
+      const first = [...r.days.map((d) => d.day), ...r.purchases.map((p) => p.day)].sort()[0];
+      return dayValues(r, sales, first, first);
+    });
     function drawOverviewNums(r) {
       const byDay = Object.fromEntries(r.days.map((d) => [d.day, d]));
       const sales = {};
@@ -1000,11 +1281,14 @@
         kpis('kpis', [
           ['매출(시험 결제 제외)', won(revenue), `${r.purchases.filter((p) => !p.test).length}건`, D('revenue')],
           ['하루 평균 접속자', fmt(dau / Math.max(1, list.length)), `연인원 ${dau.toLocaleString('ko-KR')}`, D('dau')],
-          ['1인 하루 평균 접속', dau > 0 ? fmt(ses / dau) + '번' : '-', `총 접속 ${ses.toLocaleString('ko-KR')}`, D('perUser')],
-          ['접속 1번 평균', ses > 0 ? fmt(sec / ses / 60) + '분' : '-', `하루 총 ${fmt(sec / 3600 / Math.max(1, list.length))}시간`, D('perSes')],
           ['새 설치', nu.toLocaleString('ko-KR'), '', D('nu')],
           ['1일 뒤 재방문', pct(r1, n1), `7일 뒤 ${pct(r7, n7)}`, D('ret1', true)],
         ]);
+        kpis('kpisSub', [
+          ['1인 하루 평균 접속', dau > 0 ? fmt(ses / dau) + '번' : '-', `총 접속 ${ses.toLocaleString('ko-KR')}`, D('perUser')],
+          ['접속 1번 평균', ses > 0 ? fmt(sec / ses / 60) + '분' : '-', `하루 총 ${fmt(sec / 3600 / Math.max(1, list.length))}시간`, D('perSes')],
+        ]);
+        uhChart.bindKpis();
       };
       ovKpi(null);
     }
@@ -1041,6 +1325,7 @@
         return [MODE[a.mode] ?? a.mode, a.st, n, a.clear ?? 0, a.fail ?? 0, a.quit ?? 0, pct(a.fail ?? 0, n), n ? fmt((a.sec ?? 0) / n / 60) + '분' : '', n ? fmt((a.lv ?? 0) / n) : '', a.t25n ? fmt(a.t25 / a.t25n / 60) + '분' : '', (a.fail ?? 0) / Math.max(1, n)];
       });
       table('stageTable', ['모드', '스테이지', '도전', '클리어', '실패', '나가기', '실패율', '평균 시간', '평균 도달 레벨', '25레벨까지'], rows.map((x) => x.slice(0, 10)), (x, i) => (rows[i][10] >= 0.6 && rows[i][2] >= 5 ? 'bad' : ''));
+      cellBars('stageTable', 6, { max: 100, few: (c) => Number(c[2]) < 5 }); // 실패율, 5판 미만은 흐리게
       // 줄을 누르면 그 스테이지에 도전한 사람(형 요청 2026-10-26)
       const keys = Object.values(agg).sort((a, b) => (a.mode === b.mode ? a.st - b.st : a.mode < b.mode ? 1 : -1));
       [...$('stageTable').querySelectorAll('tr')].slice(1).forEach((tr, i) => {
@@ -1089,6 +1374,7 @@
         ...rows.map(([k, v]) => [NAME[k] ?? k, v.ok, v.no, pct(v.ok, v.ok + v.no), v.skip]),
         ['합계', sum('ok'), sum('no'), pct(sum('ok'), sum('ok') + sum('no')), sum('skip')],
       ]);
+      cellBars('adTable', 1, { skipLast: 1 }); // 합계 줄은 빼고
       const t = (k) => r.days.reduce((a, d) => a + (d[k] ?? 0), 0);
       // 상점 흐름(형 결정 2026-12-16): 앱 src/stats/shopTrack.ts → 서버 shop_{단계}_{화면·상품}, 체험은 trial_{단계}
       const shop = sumKeys(r.days, 'shop_');
@@ -1097,6 +1383,7 @@
         ...Object.entries(shop).filter(([k]) => k.startsWith('shop_see_')).sort((a, b) => b[1] - a[1]).map(([k, v]) => [SEE_NAME[k.slice(9)] ?? k.slice(9), v]),
         ['체험 권유 창', t('trial_offer')], ['체험 시작', t('trial_start')], ['체험 끝 창(구매 권유)', t('trial_end')],
       ]);
+      cellBars('shopSeeTable', 1, { skipLast: 3 }); // 아래 체험 3줄은 다른 숫자라 빼고
       const items = {};
       for (const [k, v] of Object.entries(shop)) {
         const m = k.match(/^shop_(ask|go|ok|cancel|fail|nostart)_(.+)$/);
@@ -1105,6 +1392,7 @@
         items[m[2]][m[1]] += v;
       }
       table('shopItemTable', ['상품', '가격 버튼', '결제 창', '결제 완료', '취소', '오류', '결제 창 못 띄움'], Object.entries(items).sort((a, b) => b[1].ask - a[1].ask).map(([k, v]) => [k, v.ask, v.go, v.ok, v.cancel, v.fail, v.nostart]));
+      cellBars('shopItemTable', 1);
       const tut = sumKeys(r.days, 'tut_');
       table('flowTable', ['항목', '수'], [
         ['오프닝 끝까지 봄', t('intro_done')], ['오프닝 건너뜀', t('intro_skip')], ['튜토리얼 \'앞으로 보지 않기\'', t('tut_skip')],
@@ -1115,6 +1403,7 @@
       const w = sumKeys(r.days, 'weapon_');
       const WEAPON_KO = { gun: '딥 캐논', pierce: '관통 작살', torpedo: '어뢰', eel_coil: '전기 충격포', water_cannon: '수압 캐논', sonar: '소나', bubble: '기포 포획기', mine: '기뢰', acid: '산성 먹물', lure: '미끼', drone: '드론', cryo: '냉각포' }; // 게임 글자(src/text/lang/ko.ts)와 같은 이름(2026-12-14)
       table('weaponTable', ['무기', '판 수'], Object.entries(w).sort((a, b) => b[1] - a[1]).map(([k, v]) => [WEAPON_KO[k.slice(7)] ?? k.slice(7), v]));
+      cellBars('weaponTable', 1);
     }
     function drawSales(r) {
       const real = r.purchases.filter((p) => !p.test);
@@ -1124,6 +1413,7 @@
       const buyers = new Set(real.map((p) => p.uid)).size;
       kpis('saleKpis', [['매출', won(total), `${real.length}건`], ['결제한 사람', buyers.toLocaleString('ko-KR'), buyers ? '1인 평균 ' + won(total / buyers) : ''], ['시험 결제', String(r.purchases.length - real.length) + '건', '라이선스·샌드박스']]);
       table('saleByItem', ['상품', '건수', '금액'], Object.entries(byItem).sort((a, b) => b[1].krw - a[1].krw).map(([k, v]) => [k, v.n, won(v.krw)]));
+      cellBars('saleByItem', 2);
       // 최근 구매: 기본은 최신 순 100건. 제목을 누르면 정렬, 계정은 UID 전체(형 요청 2026-12-04, 예전엔 앞 8자리)
       const saleKeys = [(p) => p.time, (p) => p.storeId, (p) => p.krw, (p) => (p.test ? 1 : 0), (p) => p.uid ?? ''];
       const drawSaleList = () => {
@@ -1871,7 +2161,7 @@
       startBadges();
       return true;
     }
-    $('uhBack').addEventListener('click', () => { show('uh', false); show('dashboard', true); saveSpot(''); });
+    $('uhBack').addEventListener('click', () => { show('uh', false); show('dashboard', true); saveSpot(''); loadStats(); });
     // ── 배지(형 요청 2026-12-07) ── 5분마다(돌아오면 바로) 서버 함수 adminBadges: 새 결제(매출 탭을 마지막으로 연 뒤)·답 안 단 문의·처리 안 한 채팅 신고.
     // 탭 이름 옆 빨간 숫자 + 브라우저 탭 제목 앞 (N). 새 결제가 오면 화면 위 알림 한 줄
     const SEEN_KEY = 'uh_sales_seen_v1';
@@ -1987,6 +2277,8 @@
         r.days = r.days ?? []; r.stages = r.stages ?? []; r.purchases = r.purchases ?? [];
         cuDrawOverview(r); cuDrawStages(r); cuDrawAds(r); cuDrawFlow(r); cuDrawSales(r);
         cuLoadInstalls();
+        ++cuPrevSeq; // 전에 부르던 앞 기간 비교는 버린다
+        if (!r.truncated) cuLoadPrev(r.from, r.to); // 앞 기간 비교는 뒤에서 따로(늦어도 화면은 먼저 뜬다)
         const warn = [];
         if (r.truncated) warn.push('기록이 너무 많아 일부만 계산했습니다(기간을 줄이세요)');
         if (r.unknownProducts > 0) warn.push(`상품표에 없는 상품 ${r.unknownProducts}건이 섞여 있습니다(금액 0으로 계산됨 — 서버 가격표를 고쳐야 합니다)`);
@@ -2012,15 +2304,23 @@
         return pct(done.reduce((a, d) => a + g(d, 'ret' + n), 0), done.reduce((a, d) => a + g(d, 'new_users'), 0));
       };
       const runs = tot('runs');
-      kpis('cuKpis', [
-        ['추정 매출', won(r.total.revenue), `${r.total.count}건`],
-        ['하루 평균 접속자', fmt(dau / Math.max(1, list.length)), `연인원 ${dau.toLocaleString('ko-KR')}`],
-        ['1인 하루 평균 접속', dau > 0 ? fmt(ses / dau) + '번' : '-', `총 접속 ${ses.toLocaleString('ko-KR')}`],
-        ['접속 1번 평균', ses > 0 ? fmt(sec / ses / 60) + '분' : '-', `하루 총 ${fmt(sec / 3600 / Math.max(1, list.length))}시간`],
-        ['새 설치', nu.toLocaleString('ko-KR'), `Android ${tot('new_android')} · iOS ${tot('new_ios')}`],
-        ['1일 뒤 재방문', retOf(1), `7일 뒤 ${retOf(7)} · 30일 뒤 ${retOf(30)}`],
-        ['판 수', runs.toLocaleString('ko-KR'), `클리어 ${pct(tot('runs_clear'), runs)}`],
-      ]);
+      const now = cuOvNums(r);
+      cuKpi = (prev) => {
+        const D = (key, rate) => (prev ? kDelta(now[key], prev[key], rate) : undefined);
+        kpis('cuKpis', [
+          ['추정 매출', won(r.total.revenue), `${r.total.count}건`, D('revenue')],
+          ['하루 평균 접속자', fmt(dau / Math.max(1, list.length)), `연인원 ${dau.toLocaleString('ko-KR')}`, D('dau')],
+          ['새 설치', nu.toLocaleString('ko-KR'), `Android ${tot('new_android')} · iOS ${tot('new_ios')}`, D('nu')],
+          ['1일 뒤 재방문', retOf(1), `7일 뒤 ${retOf(7)} · 30일 뒤 ${retOf(30)}`, D('ret1', true)],
+        ]);
+        kpis('cuKpisSub', [
+          ['1인 하루 평균 접속', dau > 0 ? fmt(ses / dau) + '번' : '-', `총 접속 ${ses.toLocaleString('ko-KR')}`, D('perUser')],
+          ['접속 1번 평균', ses > 0 ? fmt(sec / ses / 60) + '분' : '-', `하루 총 ${fmt(sec / 3600 / Math.max(1, list.length))}시간`, D('perSes')],
+          ['판 수', runs.toLocaleString('ko-KR'), `클리어 ${pct(tot('runs_clear'), runs)}`, D('runs')],
+        ]);
+        cuChart.bindKpis();
+      };
+      cuKpi(null);
       const maxDau = Math.max(1, ...list.map((d) => g(d, 'dau')));
       // 재방문 칸은 그 날짜가 지나야 채운다(아직 안 온 날을 0%로 보이지 않게)
       const ret = (d, n) => (g(d, 'new_users') && addDays(d, n) < kstToday() ? pct(g(d, 'ret' + n), g(d, 'new_users')) : '');
@@ -2030,6 +2330,35 @@
         ret(d, 1), ret(d, 7),
         g(d, 'runs'), g(d, 'runs_clear'), g(d, 'runs_fail'), g(d, 'runs_quit'), sales[d]?.revenue ? won(sales[d].revenue) : '',
       ]));
+      cuChart.show(r);
+    }
+    // 앞 기간 비교(2026-12-23, 언더 해치와 같은 방식). 이용 기록이 앞 기간 중간부터 쌓였으면 접속·설치·재방문은 비교하지 않는다(없던 날이 0명으로 잡혀 부풀려진다)
+    let cuKpi = () => {}, cuPrevSeq = 0;
+    const cuFirstDay = (r) => [...r.days.map((d) => d.day), ...r.perDay.filter((d) => d.count > 0).map((d) => d.day)].sort()[0];
+    const cuUseFirst = (r) => r.days.map((d) => d.day).sort()[0];
+    const cuChart = dayChart({ seg: 'cuOvSeg', kpi: 'cuKpis', key: 'cuOvKey', chart: 'cuOvChart' }, (r) =>
+      dayValues(r, Object.fromEntries(r.perDay.map((d) => [d.day, d.revenue])), cuFirstDay(r), cuUseFirst(r)));
+    function cuOvNums(r) {
+      const first = cuFirstDay(r);
+      const n = first ? Math.round((Date.parse(r.to) - Date.parse(first > r.from ? first : r.from)) / 86400000) + 1 : 0;
+      const sum = (k, days = r.days) => days.reduce((a, d) => a + (d[k] ?? 0), 0);
+      const dau = sum('dau'), ses = sum('sessions'), sec = sum('play_sec');
+      const done = r.days.filter((d) => addDays(d.day, 1) < kstToday()), n1 = sum('new_users', done);
+      return { revenue: r.total.revenue, dau: n ? dau / n : null, perUser: dau > 0 ? ses / dau : null, perSes: ses > 0 ? sec / ses / 60 : null, nu: sum('new_users'), ret1: n1 > 0 ? sum('ret1', done) / n1 : null, runs: sum('runs') };
+    }
+    async function cuLoadPrev(from, to) {
+      const seq = ++cuPrevSeq;
+      const n = Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1;
+      try {
+        const p = await cuCall('adminStats', { from: addDays(from, -n), to: addDays(from, -1) });
+        if (seq !== cuPrevSeq || p.truncated) return; // 그 사이에 다른 기간을 불러왔거나, 앞 기간 기록이 다 오지 않았다
+        p.days = p.days ?? []; p.perDay = p.perDay ?? [];
+        if (!cuFirstDay(p)) return; // 앞 기간에 기록이 없으면 비교를 안 붙인다
+        const nums = cuOvNums(p);
+        if (cuUseFirst(p) !== p.from) for (const k of ['dau', 'perUser', 'perSes', 'nu', 'ret1', 'runs']) nums[k] = null;
+        cuKpi(nums);
+        cuChart.compare(p);
+      } catch {}
     }
     // ── 설치 탭(2026-12-11, 언더 해치 설치 탭과 같은 칸): 설치일별 새 설치·안드/아이폰·게임한 사람/아직·누적·1·7·30일 뒤 재방문 ──
     async function cuLoadInstalls() {
@@ -2085,6 +2414,7 @@
         const id = k.slice('weapon_'.length);
         return [CU_WEAPON[id] ?? id, v, pct(v, wRuns)];
       }));
+      cellBars('cuWeaponTable', 1);
       table('cuFlowDayTable', ['날짜', '오프닝 끝까지', '건너뜀', '하트 부족'], days.filter((d) => d.intro_done || d.intro_skip || d.energy_block).map((d) => [d.day, d.intro_done ?? 0, d.intro_skip ?? 0, d.energy_block ?? 0]));
     }
     // 스테이지 번호 '3-2' → 정렬용 숫자
@@ -2104,6 +2434,7 @@
         return [a.st, n, a.clear ?? 0, a.fail ?? 0, a.quit ?? 0, pct(a.fail ?? 0, n), n ? fmt((a.sec ?? 0) / n / 60) + '분' : '', a.clear ? fmt((a.stars ?? 0) / a.clear) : '', a.rev ?? 0, (a.fail ?? 0) / Math.max(1, n)];
       });
       table('cuStageTable', ['스테이지', '도전', '클리어', '실패', '나가기', '실패율', '평균 시간', '평균 별', '부활 쓴 판'], rows.map((x) => x.slice(0, 9)), (x, i) => (rows[i][9] >= 0.6 && rows[i][1] >= 5 ? 'bad' : ''));
+      cellBars('cuStageTable', 5, { max: 100, few: (c) => Number(c[1]) < 5 }); // 실패율, 5판 미만은 흐리게
       // 줄을 누르면 그 스테이지에 도전한 사람
       [...$('cuStageTable').querySelectorAll('tr')].slice(1).forEach((tr, i) => {
         if (!keys[i]) return;
@@ -2140,6 +2471,7 @@
         places[m[1]][m[2]] += v;
       }
       table('cuAdTable', ['어디서', '끝까지', '중간에 닫음', '완료율'], Object.entries(places).sort((a, b) => b[1].ok - a[1].ok).map(([k, v]) => [CU_AD[k] ?? k, v.ok, v.no, pct(v.ok, v.ok + v.no)]));
+      cellBars('cuAdTable', 1);
       const days = r.days.filter((d) => (d.wallet_n ?? 0) > 0).sort((a, b) => (a.day < b.day ? 1 : -1));
       table('cuWalletTable', ['날짜', '사람 수', '다이아', '강화 포인트'], days.map((d) => [d.day, d.wallet_n, fmt((d.wallet_dia ?? 0) / d.wallet_n), fmt((d.wallet_pts ?? 0) / d.wallet_n)]));
     }
@@ -2160,6 +2492,7 @@
         days.map((d) => [d.day, d.count || '', '█'.repeat(Math.round((d.count / maxCount) * 16)), d.revenue ? won(d.revenue) : '']));
       table('cuProductTable', ['상품', '건수', '추정 매출', '비중'],
         r.perProduct.map((p) => [cuName(p.productId), p.count, won(p.revenue), pct(p.revenue, r.total.revenue)]));
+      cellBars('cuProductTable', 2);
       // 새 서버는 구매 목록(누가 샀는지 포함)을 주고, 옛 서버는 최근 30건 요약만 준다
       const recent = r.purchases.length
         ? [...r.purchases].sort((a, b) => b.time - a.time).slice(0, 100)
@@ -2294,7 +2627,7 @@
       cuSetTab(startTab);
       loadCucumber();
     }
-    $('cuBack').addEventListener('click', () => { show('cu', false); show('dashboard', true); saveSpot(''); });
+    $('cuBack').addEventListener('click', () => { show('cu', false); show('dashboard', true); saveSpot(''); loadStats(); });
     window.__openCucumber = openCucumber;
 
     const configured = Object.values(FIREBASE_CONFIG).every((v) => v !== '');
@@ -2331,11 +2664,12 @@
         $('mail').textContent = email;
         show('who', true); show('signedOut', false); show('dashboard', true);
         renderApps();
-        loadStats(user).catch(() => {});
+        for (const k in homeAt) delete homeAt[k]; // 카드를 새로 그렸으니 숫자도 다시 받는다
         // 새로 고치기 전에 보던 자리로(#uh/탭, #cu/탭). 언더 해치 로그인이 풀려 있으면 앱 목록에 머문다
         const spot = /^#(uh|cu)\/([a-z]+)$/.exec(location.hash);
-        if (spot && spot[1] === 'uh') openUnderHatch(spot[2], true).then((ok) => { if (!ok) saveSpot(''); });
+        if (spot && spot[1] === 'uh') openUnderHatch(spot[2], true).then((ok) => { if (!ok) { saveSpot(''); loadStats(); } });
         else if (spot && spot[1] === 'cu') openCucumber(spot[2]);
+        else loadStats();
       });
     }
   </script>
