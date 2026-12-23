@@ -1379,7 +1379,7 @@
       const t = (k) => r.days.reduce((a, d) => a + (d[k] ?? 0), 0);
       // 상점 흐름(형 결정 2026-12-16): 앱 src/stats/shopTrack.ts → 서버 shop_{단계}_{화면·상품}, 체험은 trial_{단계}
       const shop = sumKeys(r.days, 'shop_');
-      const SEE_NAME = { shop: '상점', deal: '특가', perk: '패스권(프리미엄)', pass: '전장·지옥 패스', monthly: '특혜', skin: '스킨 상점', research: '연구 보급', first: '첫 충전 선물', beginner: '초보자 패키지', other: '기타' };
+      const SEE_NAME = { shop: '상점', deal: '특가', perk: '패스권(프리미엄)', pass: '전장·지옥 패스', monthly: '특혜', skin: '스킨 상점', research: '연구 보급', first: '첫 충전 선물', beginner: '초보자 패키지', refine: '재련 꾸러미', other: '기타' };
       table('shopSeeTable', ['화면', '수'], [
         ...Object.entries(shop).filter(([k]) => k.startsWith('shop_see_')).sort((a, b) => b[1] - a[1]).map(([k, v]) => [SEE_NAME[k.slice(9)] ?? k.slice(9), v]),
         ['체험 권유 창', t('trial_offer')], ['체험 시작', t('trial_start')], ['체험 끝 창(구매 권유)', t('trial_end')],
