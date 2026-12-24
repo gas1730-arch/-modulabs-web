@@ -1357,7 +1357,7 @@
     // 그 전 기록은 서버에 그대로 남아 있다(표에서만 뺀다). 언더 해치·오이밭 같이 쓴다
     const AD_COUNT_FROM = '2026-11-29';
     // 광고 자리 이름(광고·흐름 탭과 플레이어 상세 공용, 2026-12-13)
-    const AD_NAME = { patrol: '순찰 2배', patrol_quick: '빠른 순찰', energy: '에너지 충전', deal: '특가 무료', double: '결과 2배', coin: '코인 무료', arena: '경기장 추가 판', repair: '긴급 수리', reroll: '카드 다시 뽑기', speed: '배속', etc: '기타' };
+    const AD_NAME = { patrol: '순찰 2배', patrol_quick: '빠른 순찰', energy: '에너지 충전', deal: '특가 무료', double: '결과 2배', coin: '코인 무료', arena: '경기장 추가 판', repair: '긴급 수리', reroll: '카드 다시 뽑기', speed: '배속', event: '이벤트', etc: '기타' };
     function drawFlow(r) {
       const ad = sumKeys(r.days.filter((d) => d.day >= AD_COUNT_FROM), 'ad_');
       const places = {};
