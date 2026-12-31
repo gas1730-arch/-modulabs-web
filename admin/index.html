@@ -1421,7 +1421,7 @@
       table('flowTable', ['항목', '수'], [
         ['오프닝 끝까지 봄', t('intro_done')], ['오프닝 건너뜀', t('intro_skip')], ['튜토리얼 \'앞으로 보지 않기\'', t('tut_skip')],
         ['에너지가 모자라 시작 못 함', t('energy_block')], ['프리미엄 패스권으로 광고 건너뜀', t('ad_skip')],
-        ['설정 「개발자의 다른 게임(오이밭)」 누름', t('xpromo')],
+        ['「개발자의 다른 게임(오이밭)」 누름', t('xpromo')],
         ...Object.entries(tut).filter(([k]) => k !== 'tut_skip').sort((a, b) => b[1] - a[1]).map(([k, v]) => ['튜토리얼 ' + k.slice(4), v]),
       ]);
       const w = sumKeys(r.days, 'weapon_');
@@ -1761,7 +1761,7 @@
     $('askReload').addEventListener('click', () => loadAsks());
 
     // ── 자유 채팅 관리(형 결정 2026-12-06) ── 서버 함수 adminChat(op) → 협동 서버. 유저 글은 textContent 로만
-    const CH_NAME = { all: '전체', ko: '한국어 방', en: 'English 방', ja: '日本語 방', 'zh-TW': '繁體中文 방', es: 'Español 방', w: '귓속말' };
+    const CH_NAME = { all: '전체', ko: '한국어 방', en: 'English 방', ja: '日本語 방', 'zh-TW': '繁體中文 방', es: 'Español 방', w: '1:1 대화', r: '협동방', g: '대화방', user: '사람 신고' };
     const WHY_NAME = { abuse: '욕설·비방', spam: '도배·광고', scam: '사기', sexual: '음란', other: '기타' };
     let chatState = { on: false, log: null };
     const when = (t) => new Date(t).toLocaleString('ko-KR');
@@ -1797,11 +1797,19 @@
       const m = x.msg || {};
       const whys = {};
       for (const b of x.by || []) whys[b.why] = (whys[b.why] || 0) + 1;
-      card.appendChild(mk('div', 'who', `${when(m.at)} · ${CH_NAME[m.ch] || m.ch}${m.to ? ' → ' + m.to : ''} · ${m.name || '(이름 없음)'} · ID ${m.id || '-'}`));
+      const NO_TEXT = '고른 글 없음 (프로필 창에서 사유만 보낸 신고)';
+      const noteText = (t) => (t === '(profile)' ? NO_TEXT : t === '(emote)' ? '이모티콘' : t);
+      card.appendChild(mk('div', 'who', `${when(m.at)} · ${m.gid ? '대화방' : CH_NAME[m.ch] || m.ch}`));
       card.lastChild.appendChild(mk('span', 'pill ' + (open ? 'wait' : 'ok'), open ? '처리 전' : '처리 완료'));
       if (x.autoHidden) card.lastChild.appendChild(mk('span', 'pill gray', '자동 숨김됨'));
-      card.appendChild(mk('div', 'q', m.text || ''));
-      card.appendChild(mk('div', 'done', `신고 ${(x.by || []).length}명: ` + Object.entries(whys).map(([k, n]) => `${WHY_NAME[k] || k} ${n}`).join(' · ') + ' — ' + (x.by || []).map((b) => b.name || b.id).join(', ')));
+      // 누가 신고당했고 누가 신고했는지(형 요청 2027-01-01)
+      card.appendChild(mk('div', 'q', `신고당한 사람: ${m.name || '(이름 없음)'} (ID ${m.id || '-'})${m.to ? ' → 받은 사람 ID ' + m.to : ''}`));
+      card.appendChild(mk('div', 'q', '신고된 문구: ' + noteText(m.text || '') ));
+      card.appendChild(mk('div', 'done', `신고 ${(x.by || []).length}명: ` + Object.entries(whys).map(([k, n]) => `${WHY_NAME[k] || k} ${n}`).join(' · ')));
+      for (const b of x.by || []) {
+        const more = b.note && b.note !== m.text ? ' · 문구: ' + noteText(b.note) : '';
+        card.appendChild(mk('div', 'done', `신고한 사람: ${b.name || '(이름 없음)'} (ID ${b.id || '-'}) · ${WHY_NAME[b.why] || b.why} · ${when(b.at)}${more}`));
+      }
       if (!open && x.doneAt) card.appendChild(mk('div', 'done', '처리 ' + when(x.doneAt) + (x.note ? ' · ' + x.note : '')));
       const btns = chatActs(card, m.id, x.autoHidden ? '' : x.mid, () => loadChat());
       if (open) {
