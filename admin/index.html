@@ -2001,7 +2001,7 @@
     });
     // 우편 아이템(형 요청 2026-10-25): 앱(src/ui/turretInfo.ts·src/skins/skins.ts)과 서버(functions/index.js 의 MAIL_PART_KEYS·MAIL_SKIN_IDS)와 같은 목록
     const PART_NAMES = { uni: '공용 부품', sub: '함선 본체', gun: '딥 캐논', pierce: '관통 작살', torpedo: '어뢰', eel_coil: '전기 충격포', water_cannon: '수압 캐논', sonar: '소나', bubble: '기포 포획기', mine: '기뢰', acid: '산성 먹물', lure: '미끼', drone: '드론', cryo: '냉각포' };
-    const SKIN_NAMES = { ship_research: '심해 연구선', ship_orca: '범고래', ship_gold: '금장 의장함', ship_abyss: '심해 전함', ship_silver: '백은 지휘함', ship_crimson: '진홍 근위함', ship_arena: '투사함', ship_training: '훈련함', ship_supply: '보급함', ship_patrol: '순찰함', ship_scrap: '고철함', ship_rescue: '구조함', ship_reef: '암초 정찰함', ship_polar: '극지 정찰함', ship_magma: '마그마 순양함', ship_hunter: '심연 사냥함', cap_diver: '함장: 심해 베테랑', cap_young: '함장: 젊은 함장', cap_robot: '함장: 로봇 함장', ship_bluebell: '블루벨 호', cap_noa: '함장: 최연소 함장 노아', ship_lemon: '레몬 잠수정', cap_momo: '함장: 줍기 대장 모모', ship_pearl: '펄스타호', cap_stella: '함장: 진주의 별 스텔라', ship_crystal: '크리스탈 실험함', cap_bomi: '함장: 유리 연구원 보미' };
+    const SKIN_NAMES = { ship_research: '심해 연구선', ship_orca: '범고래', ship_gold: '금장 의장함', ship_abyss: '심해 전함', ship_silver: '백은 지휘함', ship_crimson: '진홍 근위함', ship_arena: '투사함', ship_training: '훈련함', ship_supply: '보급함', ship_patrol: '순찰함', ship_scrap: '고철함', ship_rescue: '구조함', ship_reef: '암초 정찰함', ship_polar: '극지 정찰함', ship_magma: '마그마 순양함', ship_hunter: '심연 사냥함', cap_diver: '함장: 심해 베테랑', cap_young: '함장: 젊은 함장', cap_robot: '함장: 로봇 함장', ship_bluebell: '블루벨 호', cap_noa: '함장: 최연소 함장 노아', ship_lemon: '레몬 잠수정', cap_momo: '함장: 줍기 대장 모모', ship_pearl: '펄스타호', cap_stella: '함장: 진주의 별 스텔라', ship_crystal: '크리스탈 실험함', cap_bomi: '함장: 유리 연구원 보미', cap_penguin: '함장: 군악대장 펭돌', cap_granny: '함장: 은빛 책사 마고', cap_crab: '함장: 근위대장 집게손', cap_gladi: '함장: 챔피언 브론', ship_zero: '노획 전함 제로', cap_zena: '함장: 기술 원수 제나' };
     const REWARD_NAMES = { diamond: '다이아', coin: '코인', steel: '강철판', energy: '에너지' };
     for (const [k, name] of Object.entries(PART_NAMES)) {
       const l = document.createElement('label');
@@ -2014,8 +2014,8 @@
       $('mParts').appendChild(l);
     }
     // 스킨 등급(앱 src/skins/skins.ts 의 grade, 색은 선물상자 등급과 같다). 높은 등급부터. 출시 전 스킨(심해 전함)은 보낼 수 없다
-    const SKIN_GRADE = { ship_abyss: 'legend', ship_gold: 'epic', ship_silver: 'epic', ship_crimson: 'epic', ship_arena: 'epic', ship_orca: 'rare', ship_magma: 'rare', ship_hunter: 'rare', cap_robot: 'rare', ship_research: 'advanced', ship_rescue: 'advanced', ship_reef: 'advanced', ship_polar: 'advanced', cap_diver: 'advanced', cap_young: 'advanced', ship_training: 'common', ship_supply: 'common', ship_patrol: 'common', ship_scrap: 'common', ship_pearl: 'epic', cap_stella: 'epic', ship_crystal: 'epic', cap_bomi: 'epic', ship_bluebell: 'rare', cap_noa: 'rare', ship_lemon: 'rare', cap_momo: 'rare' };
-    const GRADES = { legend: ['전설', '#f59e0b'], epic: ['영웅', '#a855f7'], rare: ['희귀', '#3b82f6'], advanced: ['고급', '#22c55e'], common: ['일반', '#9ca3af'] };
+    const SKIN_GRADE = { ship_abyss: 'legend', ship_gold: 'epic', ship_silver: 'epic', ship_crimson: 'epic', ship_arena: 'epic', ship_orca: 'rare', ship_magma: 'rare', ship_hunter: 'rare', cap_robot: 'rare', ship_research: 'advanced', ship_rescue: 'advanced', ship_reef: 'advanced', ship_polar: 'advanced', cap_diver: 'advanced', cap_young: 'advanced', ship_training: 'common', ship_supply: 'common', ship_patrol: 'common', ship_scrap: 'common', ship_pearl: 'epic', cap_stella: 'epic', ship_crystal: 'epic', cap_bomi: 'epic', ship_bluebell: 'rare', cap_noa: 'rare', ship_lemon: 'rare', cap_momo: 'rare', cap_penguin: 'epic', cap_granny: 'epic', cap_crab: 'epic', cap_gladi: 'epic', ship_zero: 'marshal', cap_zena: 'marshal' };
+    const GRADES = { marshal: ['원수', '#22d3ee'], legend: ['전설', '#f59e0b'], epic: ['영웅', '#a855f7'], rare: ['희귀', '#3b82f6'], advanced: ['고급', '#22c55e'], common: ['일반', '#9ca3af'] };
     const SKIN_UNRELEASED = ['ship_abyss'];
     // 얻는 곳(앱 skins.ts 의 krw·diamond·fragOnly·arenaOnly 기준)
     const SKIN_FROM = {
@@ -2027,6 +2027,7 @@
       ship_pearl: '상점 ₩44,000 · 다이아 2,750 (17스테이지)', cap_stella: '상점 ₩44,000 · 다이아 2,750 (17스테이지)',
       ship_lemon: '조각 120개(판 드랍, 12스테이지)', cap_momo: '조각 120개(협동전 쉬움~중간·판 드랍, 12스테이지)',
       ship_crystal: '조각 120개(판 드랍, 22스테이지)', cap_bomi: '조각 120개(협동전 어려움 이상·판 드랍, 22스테이지)',
+      cap_penguin: '상점 ₩33,000', cap_granny: '상점 ₩33,000', cap_crab: '상점 ₩33,000', cap_gladi: '상점 ₩33,000', ship_zero: '상점 ₩165,000', cap_zena: '상점 ₩165,000',
     };
     const skinFrom = (k) => SKIN_FROM[k] ?? '스킨 조각(스테이지·랭킹전 보상)';
     const gradeRank = Object.keys(GRADES);
