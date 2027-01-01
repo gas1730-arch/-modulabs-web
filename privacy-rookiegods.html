@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>신입신 출근합니다! 개인정보처리방침 | ModooLabs</title>
+  <meta name="description" content="신입신 출근합니다! 개인정보처리방침" />
+  <meta name="robots" content="index, follow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <script>
+    (function() {
+      try {
+        var saved = localStorage.getItem('modoolabs-theme');
+        if (saved && ['dark', 'mid', 'light'].indexOf(saved) !== -1) {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root, html[data-theme="mid"] {
+      --bg: #252530;
+      --bg-2: #2E2E3D;
+      --surface: #383848;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #E8E8ED;
+      --text-2: #A5A5B5;
+      --muted: #7A7A88;
+      --cyan: #22D4C4;
+      --violet: #8067FF;
+      --lime: #C0EB60;
+      --nav-bg: rgba(37, 37, 48, 0.75);
+      --mark-bg: #252530;
+      --hover-3: rgba(255, 255, 255, 0.03);
+      --callout-tint: rgba(128, 103, 255, 0.12);
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --font-body: 'Noto Sans KR', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0A0A15;
+      --bg-2: #12121F;
+      --surface: #191927;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #F5F5F7;
+      --text-2: #B8B8C8;
+      --muted: #6E6E82;
+      --cyan: #06E3D4;
+      --violet: #7C5CFF;
+      --lime: #C7F868;
+      --nav-bg: rgba(10, 10, 21, 0.75);
+      --mark-bg: #0A0A15;
+      --hover-3: rgba(255, 255, 255, 0.02);
+      --callout-tint: rgba(124, 92, 255, 0.08);
+    }
+
+    html[data-theme="light"] {
+      --bg: #FAFAF7;
+      --bg-2: #F2F2EC;
+      --surface: #E8E8E1;
+      --border: rgba(10, 10, 21, 0.08);
+      --border-strong: rgba(10, 10, 21, 0.16);
+      --text: #0A0A15;
+      --text-2: #4A4A5C;
+      --muted: #8B8B9F;
+      --cyan: #06B8AB;
+      --violet: #6B4CE6;
+      --lime: #7EB026;
+      --nav-bg: rgba(250, 250, 247, 0.75);
+      --mark-bg: #FAFAF7;
+      --hover-3: rgba(10, 10, 21, 0.03);
+      --callout-tint: rgba(107, 76, 230, 0.10);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-weight: 400;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient grain */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.28;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+    }
+
+    /* NAV */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 48px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background:
+        radial-gradient(circle at 30% 30%, var(--cyan) 0%, transparent 55%),
+        radial-gradient(circle at 70% 70%, var(--violet) 0%, transparent 55%),
+        radial-gradient(circle at 50% 90%, var(--lime) 0%, transparent 60%),
+        var(--mark-bg);
+      box-shadow: 0 0 24px rgba(128, 103, 255, 0.3);
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .nav-back {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-2);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.2s var(--ease);
+    }
+
+    .nav-back:hover { color: var(--text); }
+
+    /* Nav right — theme switcher + back link */
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .theme-switcher {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      padding: 4px 6px;
+      background: var(--hover-3);
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .theme-switcher button {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: border-color 0.2s var(--ease), transform 0.2s var(--ease);
+    }
+
+    .theme-switcher button[data-set-theme="dark"] { background: #0A0A15; }
+    .theme-switcher button[data-set-theme="mid"] { background: #252530; }
+    .theme-switcher button[data-set-theme="light"] {
+      background: #FAFAF7;
+      border-color: rgba(0, 0, 0, 0.1);
+    }
+
+    .theme-switcher button:hover { transform: scale(1.15); }
+
+    html[data-theme="dark"] .theme-switcher button[data-set-theme="dark"],
+    html[data-theme="mid"] .theme-switcher button[data-set-theme="mid"],
+    html:not([data-theme]) .theme-switcher button[data-set-theme="mid"],
+    html[data-theme="light"] .theme-switcher button[data-set-theme="light"] {
+      border-color: var(--text);
+      transform: scale(1.1);
+    }
+
+    /* MAIN LAYOUT */
+    main {
+      position: relative;
+      z-index: 2;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 80px 48px 120px;
+    }
+
+    /* HEADER */
+    .doc-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-2);
+      padding: 6px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      margin-bottom: 32px;
+      background: var(--hover-3);
+    }
+
+    .doc-eyebrow::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 8px var(--lime);
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(36px, 5vw, 56px);
+      font-weight: 500;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+    }
+
+    h1 .accent {
+      background: linear-gradient(120deg, var(--cyan) 0%, var(--violet) 55%, var(--lime) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .doc-lead {
+      color: var(--text-2);
+      font-size: 16px;
+      margin-bottom: 40px;
+    }
+
+    /* META BOX */
+    .meta-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 20px;
+      padding: 24px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 60px;
+    }
+
+    .meta-item {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .meta-item b {
+      display: block;
+      font-family: var(--font-body);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 500;
+      margin-top: 6px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    /* SECTIONS */
+    h2 {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-top: 60px;
+      margin-bottom: 20px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+      line-height: 1.3;
+    }
+
+    h2 .num {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-2);
+      font-weight: 400;
+      display: block;
+      margin-bottom: 8px;
+      letter-spacing: 0.05em;
+    }
+
+    h3 {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 28px;
+      margin-bottom: 12px;
+      letter-spacing: -0.01em;
+    }
+
+    p {
+      color: var(--text-2);
+      font-size: 15px;
+      margin-bottom: 16px;
+    }
+
+    ul, ol {
+      color: var(--text-2);
+      font-size: 15px;
+      margin-bottom: 20px;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 8px;
+      line-height: 1.7;
+    }
+
+    li::marker {
+      color: var(--muted);
+    }
+
+    strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* NOTE / CALLOUT */
+    .callout {
+      padding: 20px 24px;
+      background:
+        radial-gradient(circle at 20% 30%, var(--callout-tint), transparent 60%),
+        var(--bg-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--violet);
+      border-radius: 12px;
+      margin: 24px 0;
+      font-size: 14px;
+      color: var(--text-2);
+    }
+
+    /* DATA TABLE */
+    .data-table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-2);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 560px;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .data-table thead th {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--hover-3);
+      white-space: nowrap;
+    }
+
+    .data-table tbody th {
+      font-family: var(--font-body);
+      font-weight: 500;
+      color: var(--text);
+      width: 34%;
+    }
+
+    .data-table tbody td {
+      color: var(--text-2);
+    }
+
+    .data-table tr:last-child th,
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* CONTACT TABLE */
+    .contact-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 14px;
+    }
+
+    .contact-table th,
+    .contact-table td {
+      padding: 14px 20px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .contact-table th {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-2);
+      background: var(--hover-3);
+      width: 30%;
+    }
+
+    .contact-table td {
+      color: var(--text);
+    }
+
+    .contact-table tr:last-child th,
+    .contact-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .contact-table a {
+      color: var(--cyan);
+      text-decoration: none;
+      transition: opacity 0.2s var(--ease);
+    }
+
+    .contact-table a:hover { opacity: 0.8; }
+
+    /* FOOTER */
+    footer {
+      padding: 40px 48px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      position: relative;
+      z-index: 2;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    footer .brand {
+      opacity: 0.7;
+    }
+
+    footer a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s var(--ease);
+    }
+
+    footer a:hover { color: var(--text); }
+
+    /* RESPONSIVE */
+    @media (max-width: 700px) {
+      nav { padding: 16px 24px; }
+      main { padding: 48px 24px 80px; }
+      footer {
+        padding: 32px 24px;
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+      }
+      h2 { font-size: 22px; }
+      .contact-table th { width: 35%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="/" class="brand">
+      <div class="brand-mark"></div>
+      <span class="brand-name">ModooLabs</span>
+    </a>
+    <div class="nav-right">
+      <div class="theme-switcher" role="group" aria-label="테마 선택">
+        <button type="button" data-set-theme="dark" aria-label="다크 테마" title="다크"></button>
+        <button type="button" data-set-theme="mid" aria-label="미드 테마" title="미드"></button>
+        <button type="button" data-set-theme="light" aria-label="라이트 테마" title="라이트"></button>
+      </div>
+      <a href="/" class="nav-back">← 홈으로</a>
+    </div>
+  </nav>
+
+  <main>
+    <div class="doc-eyebrow">Legal · Privacy Policy</div>
+    <h1>신입신 출근합니다!<br><span class="accent">개인정보처리방침</span></h1>
+    <p class="doc-lead">게임이 어떤 정보를 어디에 저장하고, 무엇을 모으지 않는지 안내드립니다.</p>
+
+    <div class="meta-box">
+      <div class="meta-item">서비스명<b>신입신 출근합니다! (Rookie Gods: On Duty)</b></div>
+      <div class="meta-item">개인정보처리자<b>김진춘 (ModooLabs)</b></div>
+      <div class="meta-item">앱 식별 이름<b>com.modoolabs.rookiegods</b></div>
+      <div class="meta-item">시행일<b>2027년 1월 2일</b></div>
+    </div>
+
+    <div class="callout">
+      <strong>한눈에 보기</strong><br>
+      회원가입과 로그인이 없고, 게임은 이용자의 개인정보를 모으거나 밖으로 보내지 않습니다.
+      게임 기록은 이용자의 기기 안에만 저장됩니다. 광고와 유료 결제가 없으며, 광고·분석 도구도 넣지 않았습니다.
+      궁금한 점은 <a href="mailto:modoolabs1730@gmail.com" style="color:var(--cyan)">modoolabs1730@gmail.com</a>으로 문의해 주세요.
+    </div>
+
+    <h2><span class="num">01</span>게임이 기기에 저장하는 정보</h2>
+    <p>아래 정보는 게임을 이어서 하기 위해 기기의 앱 전용 저장공간에 저장합니다. 김진춘(ModooLabs, 이하 “회사”)에게 전송되지 않으며, 회사는 이 정보를 볼 수 없습니다.</p>
+    <div class="data-table-wrap"><table class="data-table">
+      <thead><tr><th>구분</th><th>저장하는 내용</th><th>삭제 시점</th></tr></thead>
+      <tbody>
+        <tr><th>게임 기록</th><td>깬 스테이지, 골드, 플레이 횟수, 신의 레벨·조각·고른 능력, 데려갈 신, 같이 하기 첫 승 보상을 받은 날짜</td><td rowspan="2">앱을 삭제하거나 기기 설정에서 앱 데이터를 지울 때</td></tr>
+        <tr><th>설정</th><td>소리 켜기·끄기, 이모티콘 보기·숨기기</td></tr>
+      </tbody>
+    </table></div>
+    <p>기기에서 Google 백업을 켜 두었다면 Android가 이 기록을 이용자 본인의 Google 계정에 백업할 수 있습니다. 회사는 이 백업에 접근할 수 없으며, 백업은 기기 설정에서 끄거나 지울 수 있습니다.</p>
+
+    <h2><span class="num">02</span>모으지 않는 정보</h2>
+    <ul>
+      <li>이름, 이메일, 전화번호, 생년월일, 계정 정보</li>
+      <li>위치, 연락처, 사진, 카메라, 마이크</li>
+      <li>광고 ID와 기기 고유번호</li>
+      <li>게임 이용 행동 분석 정보와 오류 보고</li>
+    </ul>
+    <p>앱에는 인터넷 접근 권한이 포함되어 있으나, 현재 버전은 게임 중에 회사의 서버나 외부 서비스로 정보를 보내지 않습니다.</p>
+
+    <h2><span class="num">03</span>앱 밖에서 회사가 처리하는 정보</h2>
+    <div class="data-table-wrap"><table class="data-table">
+      <thead><tr><th>구분</th><th>항목과 목적</th><th>근거</th><th>보유기간</th></tr></thead>
+      <tbody>
+        <tr><th>비공개 테스트 참여</th><td>참여자가 직접 알려 준 이메일 주소. Google Play 테스트 참여자 등록과 안내</td><td>개인정보 보호법 제15조 제1항 제1호(동의)</td><td>테스트 종료 후 30일 이내 삭제</td></tr>
+        <tr><th>이메일 문의</th><td>보낸 사람의 이메일 주소와 문의 내용. 답변과 불만 처리</td><td>제15조 제1항 제4호·제6호</td><td>처리 완료일부터 3년</td></tr>
+      </tbody>
+    </table></div>
+    <p>Google Play는 설치, 기기 종류, 비정상 종료 등의 정보를 자체 방침에 따라 처리하며, 회사에는 개인을 알아볼 수 없는 통계와 오류 기록으로 제공합니다. 이에 관한 내용은 <a href="https://policies.google.com/privacy" style="color:var(--cyan)">Google 개인정보처리방침</a>에서 확인할 수 있습니다.</p>
+
+    <h2><span class="num">04</span>제3자 제공·위탁과 국외이전</h2>
+    <p>회사는 게임 이용자의 개인정보를 모으지 않으므로 제3자에게 제공하거나 판매하지 않습니다. 비공개 테스트 참여자의 이메일 주소는 참여자 등록을 위해 아래와 같이 Google에 전달됩니다.</p>
+    <div class="data-table-wrap"><table class="data-table">
+      <thead><tr><th>이전받는 자·연락처</th><th>항목·목적</th><th>국가·시점·방법</th><th>기간·거부방법</th></tr></thead>
+      <tbody>
+        <tr><th>Google LLC<br>privacy.google.com</th><td>이메일 주소. Google Play 테스트 참여자 등록, 문의 메일 보관(Gmail)</td><td>미국 등 Google 데이터센터 소재 국가<br>등록하거나 메일을 보낼 때 암호화된 네트워크로 전송</td><td>03의 보유기간까지<br>테스트에 참여하지 않거나 참여를 취소하는 방식으로 거부. 거부하면 비공개 테스트에는 참여할 수 없습니다</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2><span class="num">05</span>정보를 지우는 방법</h2>
+    <ul>
+      <li><strong>게임 기록:</strong> 앱을 삭제하거나 기기 설정에서 앱 데이터를 지우면 삭제됩니다. 서버에 남는 기록은 없습니다.</li>
+      <li><strong>테스트 참여·문의 정보:</strong> 아래 이메일로 삭제를 요청하면 지체 없이 삭제합니다. 전자파일은 복구할 수 없는 방법으로 지웁니다.</li>
+    </ul>
+
+    <h2><span class="num">06</span>이용자의 권리</h2>
+    <p>이용자와 법정대리인은 개인정보의 열람, 정정, 삭제, 처리정지와 동의 철회를 언제든 요구할 수 있습니다. 아래 이메일로 요청하면 본인 확인 후 지체 없이 처리합니다.</p>
+    <h3>어린이의 개인정보</h3>
+    <p>게임은 나이와 관계없이 개인정보를 모으지 않습니다. 비공개 테스트는 만 14세 이상만 참여할 수 있으며, 만 14세 미만 아동의 이메일 주소를 받은 사실을 확인하면 지체 없이 삭제합니다.</p>
+
+    <h2><span class="num">07</span>안전하게 지키는 방법</h2>
+    <ul>
+      <li>게임 기록은 다른 앱이 접근할 수 없는 앱 전용 저장공간에 저장</li>
+      <li>테스트 참여자 명단과 문의 메일은 담당자만 접근</li>
+    </ul>
+
+    <h2><span class="num">08</span>개인정보 보호책임자와 문의</h2>
+    <table class="contact-table">
+      <tr><th>개인정보 보호책임자</th><td>김진춘</td></tr>
+      <tr><th>이메일</th><td><a href="mailto:modoolabs1730@gmail.com">modoolabs1730@gmail.com</a></td></tr>
+      <tr><th>처리업무</th><td>열람·정정·삭제·처리정지·동의철회, 개인정보 문의 및 불만처리</td></tr>
+    </table>
+
+    <h2><span class="num">09</span>권익침해 구제방법</h2>
+    <div class="data-table-wrap"><table class="data-table">
+      <thead><tr><th>기관</th><th>연락처</th><th>웹사이트</th></tr></thead>
+      <tbody>
+        <tr><th>개인정보분쟁조정위원회</th><td>1833-6972</td><td>www.kopico.go.kr</td></tr>
+        <tr><th>개인정보침해신고센터</th><td>118</td><td>privacy.kisa.or.kr</td></tr>
+        <tr><th>대검찰청</th><td>1301</td><td>www.spo.go.kr</td></tr>
+        <tr><th>경찰청</th><td>182</td><td>ecrm.police.go.kr</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2><span class="num">10</span>방침의 변경</h2>
+    <p>이 방침은 2027년 1월 2일부터 시행합니다. 온라인 기능처럼 처리하는 정보가 달라지는 기능을 추가할 때는 이 방침을 먼저 고치고, 앱 또는 홈페이지에서 시행 전에 안내합니다.</p>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <span class="brand-name">ModooLabs</span>
+    </div>
+    <div>© 2027 ModooLabs · <a href="/">modooscoin.com</a></div>
+  </footer>
+  <!-- Theme Switcher Script -->
+  <script>
+    (function() {
+      var buttons = document.querySelectorAll('.theme-switcher button[data-set-theme]');
+      buttons.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var theme = btn.getAttribute('data-set-theme');
+          document.documentElement.setAttribute('data-theme', theme);
+          try {
+            localStorage.setItem('modoolabs-theme', theme);
+          } catch (e) {}
+        });
+      });
+    })();
+  </script>
+
+</body>
+</html>
