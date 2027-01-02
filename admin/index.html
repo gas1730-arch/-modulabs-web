@@ -290,6 +290,8 @@
         <button id="uhBack">← 앱 목록</button>
         <h1>언더 해치</h1>
         <span class="badge on" id="uhWho"></span>
+        <button class="primary" id="uhRefresh" style="margin-left:auto">↻ 새로고침</button>
+        <span class="hint" id="uhRefAt"></span>
       </div>
       <div class="tabs" id="uhTabs">
         <button data-tab="overview" class="on">개요</button>
@@ -822,7 +824,9 @@
       requestAnimationFrame(() => el.classList.add('show'));
       setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 250); }, bad ? 4500 : 3000);
     }
+    let uhFailed = false; // 새로고침 버튼: 도중에 실패 글이 떴는지
     const uhMsg = (t, bad = false) => {
+      if (bad) uhFailed = true;
       $('uhMsg').textContent = t; $('uhMsg').style.color = bad ? 'var(--warn)' : 'var(--text-2)';
       if (t && (bad || (/습니다|💰/.test(t) && !t.includes('기준')))) toast(t, bad);
     };
@@ -920,6 +924,7 @@
       document.querySelectorAll('#uh .pane').forEach((p) => p.classList.toggle('hidden', p.id !== 'pane-' + t));
       $('uhRange').classList.toggle('hidden', !['overview', 'installs', 'stages', 'flow', 'sales'].includes(t));
       uhMsg('');
+      $('uhRefAt').textContent = '';
       if (t === 'post') { loadNotices(); loadMails(); }
       if (t === 'ask') { loadAsks(); loadFaqs(); }
       if (t === 'chat') loadChat();
@@ -930,13 +935,37 @@
     document.querySelectorAll('#uhTabs button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
 
     // ── 기간 ──
+    let uhDay = ''; // 기간 버튼(7·30·90일)으로 날짜를 맞춘 날
     function setDays(n) {
+      uhDay = today();
       $('uhTo').value = today();
       $('uhFrom').value = addDays(today(), -(n - 1));
       document.querySelectorAll('#uhRange button[data-days]').forEach((b) => b.classList.toggle('on', Number(b.dataset.days) === n));
     }
     document.querySelectorAll('#uhRange button[data-days]').forEach((b) => b.addEventListener('click', () => { setDays(Number(b.dataset.days)); loadUhStats(); }));
     $('uhLoad').addEventListener('click', () => loadUhStats());
+
+    // ── 새로고침 버튼(형 요청 2027-01-02) ── 지금 보는 탭만 다시 읽는다(탭·기간·찾던 이름은 그대로). 저절로 돌지는 않는다
+    $('askList').addEventListener('input', (e) => { e.target.dataset.typed = '1'; });
+    async function refreshTab() {
+      if (tab === 'ask' && $('askList').querySelector('[data-typed]') && !confirm('쓰던 답이 지워집니다. 새로고침할까요?')) return;
+      const btn = $('uhRefresh');
+      btn.disabled = true; btn.textContent = '불러오는 중…';
+      uhFailed = false;
+      try {
+        // 자정을 넘겨 켜 둔 화면: 기간 버튼 그대로였다면 오늘까지로 옮긴다(직접 고른 날짜는 그대로)
+        const n = Number(document.querySelector('#uhRange button[data-days].on')?.dataset.days);
+        if (n && uhDay !== today() && $('uhTo').value === uhDay && $('uhFrom').value === addDays(uhDay, -(n - 1))) setDays(n);
+        const jobs = { installs: () => [loadUhStats(), loadCal()], raw: () => [loadRaw(false)], player: () => [loadPlayers(pQ ? { q: pQ } : { sort: pSort })], post: () => [loadNotices(), loadMails()], ask: () => [loadAsks(), loadFaqs()], chat: () => [loadChat()] }[tab] ?? (() => [loadUhStats()]);
+        await Promise.all([...jobs(), pollBadges()]);
+        if (!uhFailed) $('uhRefAt').textContent = `${new Date().toLocaleTimeString('ko-KR')} 기준`;
+      } catch (e) {
+        uhMsg('불러오지 못했습니다: ' + errText(e), true);
+      } finally {
+        btn.disabled = false; btn.textContent = '↻ 새로고침';
+      }
+    }
+    $('uhRefresh').addEventListener('click', refreshTab);
 
     // ── 개요·스테이지·광고·매출(한 번에 받아서 나눠 그림) ──
     let last = null;
@@ -951,7 +980,7 @@
       } catch (e) {
         uhMsg('불러오지 못했습니다: ' + errText(e), true);
       }
-      loadInstalls();
+      await loadInstalls();
     }
     // ── 설치 탭(형 요청 2026-11-23): 설치일별 새 설치·안드/아이폰·게임한 사람/아직 게임 안 함·누적·1일 뒤 재방문 ──
     async function loadInstalls() {
@@ -1000,6 +1029,7 @@
         if (calMonth !== `${y}-${String(mo).padStart(2, '0')}`) return; // 그사이 다른 달로 넘겼다
         drawCal(from, to, ins, st);
       } catch (e) {
+        uhFailed = true;
         $('calSum').textContent = '불러오지 못했습니다: ' + errText(e);
       }
     }
@@ -1682,8 +1712,10 @@
         $('pRet').textContent = '';
       }
     }
+    let pQ = ''; // 지금 목록이 찾기 결과면 찾은 글(새로고침 버튼이 다시 쓴다)
     async function loadPlayers(opt = {}) {
       const q = opt.q ?? '';
+      if (!opt.more) pQ = q;
       if (!opt.more) { pRows = []; pAfter = null; pSort = opt.sort ?? ''; delete sortState.playerList; } // 새 목록은 서버 순서(최근 접속·설치일)로 시작
       uhMsg(q ? '찾는 중…' : '불러오는 중…');
       try {
